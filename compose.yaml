@@ -48,6 +48,9 @@ services:
       - "443:443/udp"
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS}
+      # Caddy가 설정 파일을 로드할 때 필요한 값이므로 컨테이너에 환경 변수로 전달합니다.
+      # 값이 비어 있으면 설정 변환에 실패합니다.
+      ACME_EMAIL: ${ACME_EMAIL}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
