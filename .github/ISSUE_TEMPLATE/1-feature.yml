@@ -1,0 +1,37 @@
+name: 기능 개발
+description: 새로운 기능이나 API를 추가합니다.
+title: "[Feature] "
+type: Feature
+body:
+  - type: markdown
+    attributes:
+      value: 담당자를 지정해 주세요. 브랜치 및 커밋 규칙은 `CONTRIBUTING.md` 1절과 2절을 참고해 주세요.
+  - type: textarea
+    id: summary
+    attributes:
+      label: 개요
+      description: 작업의 목적과 필요성을 한두 문장으로 작성해 주세요.
+    validations:
+      min_length: 10
+  - type: input
+    id: screen-id
+    attributes:
+      label: 화면 ID
+      description: 화면과 관련된 작업이라면 화면설계서에 정의된 화면 ID를 입력해 주세요.
+  - type: textarea
+    id: scope
+    attributes:
+      label: 작업 내용
+      description: 수행할 작업을 항목별로 작성해 주세요. 체크리스트로 작성하면 이슈 목록에서 진행 상황을 확인할 수 있습니다.
+      value: |
+        - [ ]
+  - type: textarea
+    id: done-criteria
+    attributes:
+      label: 완료 조건
+      description: 작업 완료 여부를 판단할 수 있는 기준을 작성해 주세요.
+  - type: textarea
+    id: notes
+    attributes:
+      label: 참고 사항
+      description: 관련 문서 링크와 선행 작업을 작성해 주세요.

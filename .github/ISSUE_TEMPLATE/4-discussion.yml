@@ -1,0 +1,14 @@
+name: 논의·질문
+description: 작업을 진행하기 전에 팀원 간 논의하거나 결정해야 할 사항을 등록합니다.
+title: "[Discussion] "
+body:
+  - type: markdown
+    attributes:
+      value: 논의가 완료되면 결정된 내용을 작업 이슈로 등록하고, 해당 논의 이슈를 닫아 주세요.
+  - type: textarea
+    id: summary
+    attributes:
+      label: 개요
+      description: 논의가 필요한 배경과 검토할 선택지를 작성해 주세요.
+    validations:
+      min_length: 10
