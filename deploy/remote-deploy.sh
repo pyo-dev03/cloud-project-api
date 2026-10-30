@@ -1,0 +1,90 @@
+#!/bin/bash
+# 운영 서버에서 실행하는 배포 스크립트입니다. 배포 워크플로가 스크립트를 서버에 전달하고,
+# 애플리케이션 이미지 태그와 백업 이미지 태그를 인자로 넘겨 실행합니다.
+set -euo pipefail
+
+APP_DIR=/srv/app
+AWS_REGION=ap-northeast-2
+PARAMETER_PREFIX=/cloud-project
+HEALTH_RETRIES=30
+HEALTH_INTERVAL=2
+
+IMAGE_TAG="${1:?}"
+BACKUP_IMAGE_TAG="${2:?}"
+
+# 설정값과 민감 정보를 모두 SSM Parameter Store에서 조회합니다. 인스턴스 프로파일에
+# 읽기 권한이 부여되어 있어 별도의 AWS 자격 증명은 필요하지 않습니다.
+read_parameter() {
+	aws ssm get-parameter \
+		--region "$AWS_REGION" \
+		--name "${PARAMETER_PREFIX}/$1" \
+		--with-decryption \
+		--query 'Parameter.Value' \
+		--output text
+}
+
+DB_PASSWORD="$(read_parameter db-password)"
+GHCR_TOKEN="$(read_parameter ghcr-token)"
+GHCR_USER="$(read_parameter ghcr-username)"
+IMAGES_BUCKET="$(read_parameter images-bucket)"
+CDN_DOMAIN="$(read_parameter cdn-domain)"
+BACKUPS_BUCKET="$(read_parameter backups-bucket)"
+echo '파라미터 조회를 완료했습니다.'
+
+cd "$APP_DIR"
+
+# 환경 파일에 DB 비밀번호가 포함되므로 파일 소유자에게만 읽기 및 쓰기 권한을 부여합니다.
+# PostgreSQL 컨테이너의 초기화 비밀번호는 최초 기동 시에만 적용되므로, 파라미터를
+# 변경할 때는 DB 사용자 비밀번호도 함께 변경해야 합니다.
+umask 077
+cat >.env <<ENV
+IMAGE_TAG=${IMAGE_TAG}
+BACKUP_IMAGE_TAG=${BACKUP_IMAGE_TAG}
+POSTGRES_DB=cloudproject
+POSTGRES_USER=cloudproject
+POSTGRES_PASSWORD=${DB_PASSWORD}
+POSTGRES_DATA_DIR=/srv/postgres
+SITE_ADDRESS=api.cloud-project.kro.kr
+IMAGES_BUCKET=${IMAGES_BUCKET}
+CDN_DOMAIN=${CDN_DOMAIN}
+BACKUPS_BUCKET=${BACKUPS_BUCKET}
+AWS_REGION=${AWS_REGION}
+ENV
+umask 022
+echo '환경 파일 생성을 완료했습니다.'
+
+printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --password-stdin
+
+echo '컨테이너 이미지를 가져옵니다.'
+docker compose pull
+docker compose up -d
+echo '컨테이너 교체를 완료했습니다. 기동 상태를 확인합니다.'
+
+# 애플리케이션 이미지에는 HTTP 요청 도구가 포함되어 있지 않으므로 Caddy 컨테이너에서
+# 기동 상태를 확인합니다.
+healthy=no
+for _ in $(seq 1 "$HEALTH_RETRIES"); do
+	if docker compose exec -T caddy wget -qO- http://app:8080/actuator/health 2>/dev/null | grep -q '"status":"UP"'; then
+		healthy=yes
+		break
+	fi
+	sleep "$HEALTH_INTERVAL"
+done
+
+if [ "$healthy" != yes ]; then
+	echo '기동 확인에 실패했습니다. 아래에서 컨테이너 상태와 애플리케이션 로그를 확인할 수 있습니다.' >&2
+	docker compose ps >&2
+	docker compose logs --tail 50 app >&2
+	exit 1
+fi
+echo '기동 확인을 완료했습니다.'
+
+install -m 644 systemd/cloud-project-backup.service /etc/systemd/system/cloud-project-backup.service
+install -m 644 systemd/cloud-project-backup.timer /etc/systemd/system/cloud-project-backup.timer
+systemctl daemon-reload
+systemctl enable --now cloud-project-backup.timer
+echo '백업 타이머 설치를 완료했습니다.'
+
+# 태그가 없는 이미지만 정리합니다. 이전 버전의 이미지는 유지해 롤백 시 다시 다운로드하지
+# 않도록 합니다.
+docker image prune -f
