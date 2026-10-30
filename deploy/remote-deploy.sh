@@ -29,6 +29,7 @@ GHCR_USER="$(read_parameter ghcr-username)"
 IMAGES_BUCKET="$(read_parameter images-bucket)"
 CDN_DOMAIN="$(read_parameter cdn-domain)"
 BACKUPS_BUCKET="$(read_parameter backups-bucket)"
+ACME_EMAIL="$(read_parameter acme-email)"
 echo '파라미터 조회를 완료했습니다.'
 
 cd "$APP_DIR"
@@ -45,6 +46,7 @@ POSTGRES_USER=cloudproject
 POSTGRES_PASSWORD=${DB_PASSWORD}
 POSTGRES_DATA_DIR=/srv/postgres
 SITE_ADDRESS=api.cloud-project.kro.kr
+ACME_EMAIL=${ACME_EMAIL}
 IMAGES_BUCKET=${IMAGES_BUCKET}
 CDN_DOMAIN=${CDN_DOMAIN}
 BACKUPS_BUCKET=${BACKUPS_BUCKET}
@@ -58,6 +60,11 @@ printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GHCR_USER" --passw
 echo '컨테이너 이미지를 가져옵니다.'
 docker compose pull
 docker compose up -d
+
+# Docker Compose는 마운트된 설정 파일의 내용 변경만으로 컨테이너를 재생성하지 않습니다.
+# 서비스 중단 없이 변경된 설정을 다시 로드하고, 설정에 오류가 있으면 배포를 실패 처리합니다.
+docker compose exec -T caddy caddy reload --config /etc/caddy/Caddyfile --adapter caddyfile
+echo '설정 재적용을 완료했습니다.'
 echo '컨테이너 교체를 완료했습니다. 기동 상태를 확인합니다.'
 
 # 애플리케이션 이미지에는 HTTP 요청 도구가 포함되어 있지 않으므로 Caddy 컨테이너에서
