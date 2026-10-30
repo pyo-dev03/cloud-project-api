@@ -1,0 +1,44 @@
+name: 버그 신고
+description: 명세와 다르게 동작하거나 예상하지 못한 문제가 발생한 경우 등록합니다.
+title: "[Bug] "
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: 담당자를 지정해 주세요. 브랜치 및 커밋 규칙은 `CONTRIBUTING.md` 1절과 2절을 참고해 주세요.
+  - type: textarea
+    id: summary
+    attributes:
+      label: 개요
+      description: 실제로 확인한 문제 현상을 한두 문장으로 작성해 주세요.
+    validations:
+      min_length: 10
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 절차
+      description: 문제를 재현할 수 있도록 실행 순서를 작성해 주세요. 스크린샷은 이 필드에 드래그하여 첨부할 수 있습니다.
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+      description: 정상적으로 동작했다면 어떤 결과가 나와야 하는지 작성해 주세요.
+  - type: dropdown
+    id: environment
+    attributes:
+      label: 발생 환경
+      options:
+        - 로컬
+        - 배포 서버
+      default: 0
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그
+      description: 관련 로그나 스택 트레이스를 첨부해 주세요. 이 필드에는 파일을 직접 첨부할 수 없습니다.
+      render: shell
+  - type: textarea
+    id: notes
+    attributes:
+      label: 참고 사항
+      description: 관련 API와 현재까지 확인한 원인을 작성해 주세요.

@@ -1,0 +1,9 @@
+[Unit]
+Description=클라우드 프로젝트 데이터베이스 백업 일정
+
+[Timer]
+OnCalendar=*-*-* 18:00:00 UTC
+Persistent=true
+
+[Install]
+WantedBy=timers.target

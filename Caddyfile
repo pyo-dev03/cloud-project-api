@@ -1,0 +1,5 @@
+# `SITE_ADDRESS`는 운영 환경에서는 공개 호스트 이름을, 로컬 환경에서는 80번 포트를 사용합니다.
+{$SITE_ADDRESS} {
+	encode zstd gzip
+	reverse_proxy app:8080
+}
