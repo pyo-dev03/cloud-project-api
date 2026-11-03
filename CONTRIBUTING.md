@@ -215,15 +215,20 @@ API 명세가 바뀌었다면 [§4 API 계약 변경](#api-계약-변경)도 따
 
 ## 8. 로컬 실행
 
-- **JDK 21**이 필요합니다. Gradle은 설치하지 않아도 되고, 동봉된 `./gradlew`를 씁니다.
+로컬 실행에는 JDK 21과 Docker가 필요합니다. Gradle은 별도로 설치하지 않고 프로젝트에 포함된 Gradle Wrapper를 사용합니다. PostgreSQL 컨테이너를 실행할 수 있도록 Docker Desktop이나 Docker Engine이 실행 중이어야 합니다.
+
+로컬 실행 방법은 다음 세 가지입니다.
+
+1. **서버 실행:** `bootTestRun` 작업을 사용합니다. 운영 환경과 동일한 PostgreSQL 컨테이너가 함께 실행되므로 데이터베이스 접속 정보를 별도로 설정할 필요가 없습니다.
+2. **별도 데이터베이스로 서버 실행:** 이미 준비된 데이터베이스에 연결하려면 `bootRun` 작업을 사용합니다. 데이터베이스 접속 주소와 계정, 비밀번호를 환경 변수로 전달해야 합니다.
+3. **테스트와 빌드:** 테스트 실행 시 Testcontainers가 PostgreSQL 컨테이너를 자동으로 실행하므로 Docker가 실행 중이어야 합니다. PR을 생성하기 전에는 빌드를 실행하여 테스트까지 통과하는지 확인합니다.
 
 ```bash
-./gradlew bootRun   # 서버 실행
-./gradlew test      # 테스트
-./gradlew build     # 빌드 + 테스트 (PR 전 필수 — §6)
+./gradlew bootTestRun   # 서버 실행
+./gradlew bootRun       # 별도 데이터베이스로 서버 실행
+./gradlew test          # 테스트
+./gradlew build         # 빌드 + 테스트 (PR 전 필수 — §6)
 ```
-
-DB·외부 연동 설정이 생기면 이 절에 필요한 환경 변수와 세팅 방법을 추가합니다.
 
 ---
 
