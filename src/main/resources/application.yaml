@@ -1,3 +1,14 @@
 spring:
   application:
     name: cloud-project-api
+
+# OpenAPI 문서와 Swagger UI는 기본적으로 비활성화합니다.
+#
+# 로컬 환경에서는 `bootRun` 작업이 활성화 인자를 전달하므로 별도 설정 없이 Swagger UI에 접근할 수 있습니다.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+    url: /openapi.yaml
+    disable-swagger-default-url: true
