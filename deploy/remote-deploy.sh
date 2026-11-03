@@ -30,6 +30,7 @@ IMAGES_BUCKET="$(read_parameter images-bucket)"
 CDN_DOMAIN="$(read_parameter cdn-domain)"
 BACKUPS_BUCKET="$(read_parameter backups-bucket)"
 ACME_EMAIL="$(read_parameter acme-email)"
+API_DOCS_PASSWORD_HASH="$(read_parameter api-docs-password-hash)"
 echo '파라미터 조회를 완료했습니다.'
 
 cd "$APP_DIR"
@@ -37,6 +38,9 @@ cd "$APP_DIR"
 # 환경 파일에 DB 비밀번호가 포함되므로 파일 소유자에게만 읽기 및 쓰기 권한을 부여합니다.
 # PostgreSQL 컨테이너의 초기화 비밀번호는 최초 기동 시에만 적용되므로, 파라미터를
 # 변경할 때는 DB 사용자 비밀번호도 함께 변경해야 합니다.
+#
+# 비밀번호 해시에 포함된 `$` 문자가 환경 변수로 확장되지 않도록 작은따옴표로 감싸 환경 파일에
+# 기록합니다. 따옴표 없이 기록하면 해시의 일부가 빈 문자열로 치환될 수 있습니다.
 umask 077
 cat >.env <<ENV
 IMAGE_TAG=${IMAGE_TAG}
@@ -47,6 +51,7 @@ POSTGRES_PASSWORD=${DB_PASSWORD}
 POSTGRES_DATA_DIR=/srv/postgres
 SITE_ADDRESS=api.cloud-project.kro.kr
 ACME_EMAIL=${ACME_EMAIL}
+API_DOCS_PASSWORD_HASH='${API_DOCS_PASSWORD_HASH}'
 IMAGES_BUCKET=${IMAGES_BUCKET}
 CDN_DOMAIN=${CDN_DOMAIN}
 BACKUPS_BUCKET=${BACKUPS_BUCKET}
