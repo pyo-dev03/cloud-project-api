@@ -11,6 +11,9 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/${POSTGRES_DB}
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
+      # 배포 환경에서 API 문서 제공 기능을 활성화합니다. 문서 경로의 접근 제한은 웹 서버에서 처리하므로,
+      # 해당 설정을 변경할 때는 웹 서버의 접근 제한 설정도 함께 확인해야 합니다.
+      SPRINGDOC_SWAGGER_UI_ENABLED: "true"
       APP_IMAGES_BUCKET: ${IMAGES_BUCKET}
       APP_CDN_DOMAIN: ${CDN_DOMAIN}
       AWS_REGION: ${AWS_REGION}
@@ -51,6 +54,9 @@ services:
       # Caddy가 설정 파일을 로드할 때 필요한 값이므로 컨테이너에 환경 변수로 전달합니다.
       # 값이 비어 있으면 설정 변환에 실패합니다.
       ACME_EMAIL: ${ACME_EMAIL}
+      # API 문서 경로에 적용할 HTTP Basic 인증의 비밀번호 해시입니다. 값이 비어 있으면 Caddy 설정
+      # 변환이 실패하도록 구성했습니다.
+      API_DOCS_PASSWORD_HASH: ${API_DOCS_PASSWORD_HASH}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data

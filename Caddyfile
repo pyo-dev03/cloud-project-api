@@ -8,5 +8,19 @@
 # `SITE_ADDRESS`는 운영 환경에서는 공개 호스트 이름을, 로컬 환경에서는 80번 포트를 사용합니다.
 {$SITE_ADDRESS} {
 	encode zstd gzip
+
+	# API 문서 경로에 HTTP Basic 인증을 적용합니다. 운영 환경이 하나이므로 애플리케이션 설정만으로는
+	# 팀 내부 접근과 외부 접근을 구분하기 어렵습니다. 따라서 웹 서버에서 문서 경로에만 접근 제한을 적용합니다.
+	#
+	# `/webjars` 경로도 함께 제한합니다. 이전 이미지로 롤백할 경우 기본 정적 리소스 매핑이 활성화된 상태로
+	# 배포될 수 있기 때문입니다.
+	#
+	# 비밀번호 해시는 파라미터 저장소에서 조회한 뒤 환경 변수로 전달합니다. 값이 비어 있으면 Caddy 설정
+	# 변환이 실패하도록 구성하여 인증 없이 문서가 공개되는 상황을 방지합니다.
+	@api_docs path /api-docs* /webjars/*
+	basic_auth @api_docs {
+		cloud-project {$API_DOCS_PASSWORD_HASH}
+	}
+
 	reverse_proxy app:8080
 }
