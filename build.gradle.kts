@@ -24,6 +24,13 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 	implementation("org.springframework.boot:spring-boot-starter-flyway")
 	implementation("org.flywaydb:flyway-database-postgresql")
+	// Google 공식 클라이언트 라이브러리를 사용하여 ID 토큰을 검증합니다.
+	//
+	// 라이브러리가 토큰의 서명, 발급 대상, 발급자, 만료 여부를 검증하며, Google 공개키 조회와 캐시 관리도
+	// 담당합니다. Google 공식 문서에서도 운영 환경에서는 토큰 검증을 직접 구현하기보다 클라이언트 라이브러리를
+	// 사용하도록 권장합니다.
+	implementation("com.google.api-client:google-api-client:2.7.2")
+	implementation("com.google.http-client:google-http-client-gson:1.46.3")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("io.swagger.parser.v3:swagger-parser:2.1.48")
