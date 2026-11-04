@@ -1,4 +1,4 @@
-package com.cloudprojecteam.cloud_project_api.client;
+package com.cloudprojecteam.cloud_project_api.infrastructure;
 
 /**
  * Google ID 토큰을 검증하고 인증된 계정 정보를 반환합니다.

@@ -2,11 +2,11 @@ package com.cloudprojecteam.cloud_project_api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import com.cloudprojecteam.cloud_project_api.client.AdminIdTokenVerifier;
-import com.cloudprojecteam.cloud_project_api.client.VerifiedGoogleAccount;
 import com.cloudprojecteam.cloud_project_api.common.AdminSessionCodec;
 import com.cloudprojecteam.cloud_project_api.common.ApiException;
 import com.cloudprojecteam.cloud_project_api.common.ErrorCode;
+import com.cloudprojecteam.cloud_project_api.infrastructure.AdminIdTokenVerifier;
+import com.cloudprojecteam.cloud_project_api.infrastructure.VerifiedGoogleAccount;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;

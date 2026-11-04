@@ -1,12 +1,12 @@
 package com.cloudprojecteam.cloud_project_api.service;
 
-import com.cloudprojecteam.cloud_project_api.client.AdminIdTokenVerifier;
-import com.cloudprojecteam.cloud_project_api.client.VerifiedGoogleAccount;
 import com.cloudprojecteam.cloud_project_api.common.ApiException;
 import com.cloudprojecteam.cloud_project_api.common.ErrorCode;
 import com.cloudprojecteam.cloud_project_api.common.RequestRateLimiter;
 import com.cloudprojecteam.cloud_project_api.config.AdminProperties;
 import com.cloudprojecteam.cloud_project_api.domain.Admin;
+import com.cloudprojecteam.cloud_project_api.infrastructure.AdminIdTokenVerifier;
+import com.cloudprojecteam.cloud_project_api.infrastructure.VerifiedGoogleAccount;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
 

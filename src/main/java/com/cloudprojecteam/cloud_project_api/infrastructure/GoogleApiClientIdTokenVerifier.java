@@ -1,4 +1,4 @@
-package com.cloudprojecteam.cloud_project_api.client;
+package com.cloudprojecteam.cloud_project_api.infrastructure;
 
 import com.cloudprojecteam.cloud_project_api.common.ApiException;
 import com.cloudprojecteam.cloud_project_api.common.ErrorCode;
