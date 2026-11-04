@@ -54,6 +54,15 @@ spring:
   flyway:
     fail-on-missing-locations: true
 
+# 세션 쿠키의 만료 기간을 설정합니다. 사용자 세션은 API 명세에서 제안한 365일을 기본값으로 사용하고, 관리자
+# 세션은 명세에서 확정한 30일을 적용합니다.
+#
+# 사용자 세션은 기기 식별 용도로만 사용하므로 만료 기간을 길게 설정합니다. 관리자 세션은 인증 수단이므로 상대적으로
+# 짧은 만료 기간을 적용합니다.
+session:
+  user-max-age: 365d
+  admin-max-age: 30d
+
 # OpenAPI 문서와 Swagger UI는 기본적으로 비활성화합니다.
 #
 # 로컬 환경에서는 `bootRun`과 `bootTestRun` 모두 Swagger UI 활성화 인자를 전달하므로 별도 설정 없이
