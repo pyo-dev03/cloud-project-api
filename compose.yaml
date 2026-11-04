@@ -14,6 +14,16 @@ services:
       # 배포 환경에서 API 문서 제공 기능을 활성화합니다. 문서 경로의 접근 제한은 웹 서버에서 처리하므로,
       # 해당 설정을 변경할 때는 웹 서버의 접근 제한 설정도 함께 확인해야 합니다.
       SPRINGDOC_SWAGGER_UI_ENABLED: "true"
+      # 관리자 인증에 필요한 설정값을 환경 변수로 전달합니다.
+      #
+      # 관리자 허용 목록에는 팀원의 실제 이름이 포함되고, 세션 서명 키는 세션 위조를 방지하는 데 사용됩니다. 두 값
+      # 모두 저장소에 포함하지 않고 파라미터 저장소에서 조회하여 전달합니다.
+      #
+      # 허용 도메인은 선택 설정이므로 값이 비어 있어도 애플리케이션이 정상적으로 기동할 수 있습니다.
+      ADMIN_GOOGLE_CLIENT_ID: ${ADMIN_GOOGLE_CLIENT_ID}
+      ADMIN_ALLOWED_ADMINS: ${ADMIN_ALLOWED_ADMINS}
+      ADMIN_ALLOWED_DOMAIN: ${ADMIN_ALLOWED_DOMAIN}
+      SESSION_ADMIN_SIGNING_KEY: ${SESSION_ADMIN_SIGNING_KEY}
       APP_IMAGES_BUCKET: ${IMAGES_BUCKET}
       APP_CDN_DOMAIN: ${CDN_DOMAIN}
       AWS_REGION: ${AWS_REGION}
