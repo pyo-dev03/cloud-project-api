@@ -126,7 +126,31 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 		}
 		ApiErrorResponse body = fields != null ? ApiErrorResponse.of(errorCode, message, fields)
 				: ApiErrorResponse.of(errorCode, message);
+		logIfServerError(exception, errorCode);
 		return handleExceptionInternal(exception, body, headers, errorCode.status(), request);
+	}
+
+	// HTTP 5xx 응답에 해당하는 예외만 기록합니다.
+	//
+	// 프레임워크는 처리된 예외를 기본적으로 DEBUG 수준에서 기록합니다. 운영 환경에서는 로그 수준을 높이지
+	// 않으므로, 이 지점에서 예외를 기록하지 않으면 서버 오류의 원인을 확인하기 어렵습니다. 에러 응답에도 내부
+	// 예외 메시지를 포함하지 않으므로 별도의 예외 로그가 필요합니다.
+	//
+	// 외부 의존 서비스 장애는 WARN, 서버 내부 오류는 ERROR 수준으로 기록합니다. 외부 의존 서비스 장애는 외부
+	// 시스템의 상태를 확인해야 하고, 서버 내부 오류는 애플리케이션 구현을 점검해야 하므로 로그 수준을
+	// 구분합니다. 두 경우 모두 스택 트레이스를 포함합니다.
+	//
+	// HTTP 4xx 응답은 별도의 예외 로그를 남기지 않습니다. 해당 요청의 응답 상태 코드는 접근 로그에서 확인할 수
+	// 있습니다.
+	private void logIfServerError(Exception exception, ErrorCode errorCode) {
+		if (!errorCode.status().is5xxServerError()) {
+			return;
+		}
+		if (errorCode == ErrorCode.COMMON_SERVICE_UNAVAILABLE) {
+			this.logger.warn(errorCode.name(), exception);
+			return;
+		}
+		this.logger.error(errorCode.name(), exception);
 	}
 
 	// JSON 변환 단계에서 요청 본문이 읽기 제약을 초과하면 본문 읽기 실패 예외로 전달됩니다. 이 경우 일반적인
