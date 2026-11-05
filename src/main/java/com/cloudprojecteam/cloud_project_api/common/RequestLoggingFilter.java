@@ -67,7 +67,7 @@ public class RequestLoggingFilter extends OncePerRequestFilter implements Ordere
 
 	@Override
 	public int getOrder() {
-		return Ordered.HIGHEST_PRECEDENCE;
+		return FilterOrder.REQUEST_LOGGING;
 	}
 
 }

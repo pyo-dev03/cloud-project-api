@@ -7,6 +7,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
+import org.springframework.core.Ordered;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
@@ -20,9 +21,12 @@ import org.springframework.web.filter.OncePerRequestFilter;
  *
  * <p>에러 응답에도 동일한 헤더를 적용하도록 에러 디스패치에서 필터를 실행합니다. 에러 디스패치에서는 요청 경로가
  * 에러 처리 경로로 변경되므로, 서블릿 컨테이너가 제공하는 원래 요청 경로를 기준으로 적용 여부를 판단합니다.
+ *
+ * <p>관리자 인증 필터보다 바깥에서 실행되도록 순서를 명시합니다. 인증 실패 응답에도 두 개의 공통 응답 헤더가
+ * 포함되어야 하기 때문입니다.
  */
 @Component
-public class ApiResponseHeaderFilter extends OncePerRequestFilter {
+public class ApiResponseHeaderFilter extends OncePerRequestFilter implements Ordered {
 
 	private static final String API_PATH_PREFIX = "/api/";
 
@@ -44,6 +48,11 @@ public class ApiResponseHeaderFilter extends OncePerRequestFilter {
 	@Override
 	protected boolean shouldNotFilterErrorDispatch() {
 		return false;
+	}
+
+	@Override
+	public int getOrder() {
+		return FilterOrder.API_RESPONSE_HEADER;
 	}
 
 	private String requestedPath(HttpServletRequest request) {
