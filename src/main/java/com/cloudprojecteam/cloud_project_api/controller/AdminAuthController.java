@@ -8,6 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -20,6 +21,9 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>요청 출처 IP 주소는 로그인 요청 횟수 제한의 키로 사용합니다. 애플리케이션이 웹 서버 뒤에서 실행되므로 전달
  * 헤더를 신뢰하도록 별도의 설정이 필요합니다.
+ *
+ * <p>관리자 내 정보 조회에서는 공통 인증 필터가 확인한 관리자 정보를 그대로 반환합니다. 세션 검증과 허용 목록 조회는
+ * 필터 단계에서 완료되므로 컨트롤러는 응답 모델로 변환하는 역할만 담당합니다.
  */
 @RestController
 public class AdminAuthController {
@@ -45,7 +49,12 @@ public class AdminAuthController {
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE,
 						this.sessionCookieFactory.adminSessionCookie(sessionValue).toString())
-				.body(new AdminLoginResponse(new AdminResponse(admin.name(), admin.email())));
+				.body(new AdminLoginResponse(AdminInfo.from(admin)));
+	}
+
+	@GetMapping("/api/admin/me")
+	CurrentAdminResponse getMe(Admin admin) {
+		return new CurrentAdminResponse(AdminInfo.from(admin));
 	}
 
 }
