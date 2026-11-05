@@ -31,6 +31,26 @@ dependencies {
 	// 사용하도록 권장합니다.
 	implementation("com.google.api-client:google-api-client:2.7.2")
 	implementation("com.google.http-client:google-http-client-gson:1.46.3")
+	// WebP 변환과 사진 저장에 필요한 라이브러리를 추가합니다.
+	//
+	// Java 표준 이미지 입출력 기능은 WebP 쓰기를 지원하지 않으므로 외부 플러그인을 사용합니다. 선택한 플러그인은
+	// x86_64와 aarch64용 네이티브 라이브러리를 모두 포함하므로 운영 서버와 개발 환경에서 별도 설치 없이 사용할 수
+	// 있습니다. Kotlin 표준 라이브러리도 전이 의존성으로 포함되지만 플러그인 내부에서 실제로 사용하므로 제외하지
+	// 않습니다.
+	//
+	// 반면 업로드된 이미지를 읽을 때는 순수 Java로 구현된 WebP 읽기 플러그인을 사용합니다. 관리자가 업로드한
+	// 파일은 검증 전까지 신뢰할 수 없는 입력이므로 네이티브 코드 대신 Java 코드로 해석합니다.
+	//
+	// 객체 저장소 연동에는 AWS SDK를 사용하며, 동기 방식의 경량 HTTP 클라이언트만 선언합니다. 기본 전이 의존성에
+	// 포함되는 비동기 HTTP 클라이언트 두 개는 사용하지 않으므로 제외합니다.
+	implementation(platform("software.amazon.awssdk:bom:2.46.7"))
+	implementation("software.amazon.awssdk:s3") {
+		exclude(group = "software.amazon.awssdk", module = "netty-nio-client")
+		exclude(group = "software.amazon.awssdk", module = "apache5-client")
+	}
+	implementation("software.amazon.awssdk:url-connection-client")
+	implementation("com.github.usefulness:webp-imageio:0.10.0")
+	implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("io.swagger.parser.v3:swagger-parser:2.1.48")
@@ -58,5 +78,8 @@ tasks.withType<org.springframework.boot.gradle.tasks.run.BootRun>().configureEac
 		"--admin.google-client-id=local-google-client-id",
 		"--admin.allowed-admins=Local Admin:local-admin@example.com",
 		"--session.admin-signing-key=local-development-only-admin-signing-key",
+		"--photo.bucket=local-photo-bucket",
+		"--photo.cdn-domain=localhost",
+		"--aws.region=ap-northeast-2",
 	)
 }

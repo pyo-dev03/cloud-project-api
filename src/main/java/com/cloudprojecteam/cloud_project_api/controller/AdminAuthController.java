@@ -24,6 +24,13 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * <p>관리자 내 정보 조회에서는 공통 인증 필터가 확인한 관리자 정보를 그대로 반환합니다. 세션 검증과 허용 목록 조회는
  * 필터 단계에서 완료되므로 컨트롤러는 응답 모델로 변환하는 역할만 담당합니다.
+ *
+ * <p>로그아웃 요청을 받으면 세션 쿠키를 즉시 만료 처리하고 응답 본문 없이 반환합니다.
+ *
+ * <p>별도의 세션 저장소를 사용하지 않으므로 서버에서 삭제할 세션 상태가 없습니다. 따라서 세션 쿠키가 없거나
+ * 이미 만료된 경우에도 동일한 성공 응답을 반환합니다.
+ *
+ * <p>인증 실패 응답에서 사용하는 쿠키 생성기를 재사용하여 만료 쿠키의 속성을 일관되게 관리합니다.
  */
 @RestController
 public class AdminAuthController {
@@ -50,6 +57,14 @@ public class AdminAuthController {
 				.header(HttpHeaders.SET_COOKIE,
 						this.sessionCookieFactory.adminSessionCookie(sessionValue).toString())
 				.body(new AdminLoginResponse(AdminInfo.from(admin)));
+	}
+
+	@PostMapping("/api/admin/auth/logout")
+	ResponseEntity<Void> logout() {
+		return ResponseEntity.noContent()
+				.header(HttpHeaders.SET_COOKIE,
+						this.sessionCookieFactory.expiredAdminSessionCookie().toString())
+				.build();
 	}
 
 	@GetMapping("/api/admin/me")

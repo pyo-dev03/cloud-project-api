@@ -23,7 +23,9 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.exc.StreamConstraintsException;
+import tools.jackson.databind.exc.InvalidFormatException;
 
 /**
  * 프레임워크와 애플리케이션에서 발생한 예외를 API 명세에 정의된 공통 에러 응답 형식으로 변환합니다.
@@ -36,6 +38,13 @@ import tools.jackson.core.exc.StreamConstraintsException;
  *
  * <p>입력값 검증 실패는 요청 본문, 요청 파라미터, 경로 변수에서 발생할 수 있으며, 모두 동일한 형식의 실패 필드
  * 목록으로 변환합니다.
+ *
+ * <p>요청 본문의 필드 값이 유효하지 않은 경우와 본문 자체를 해석할 수 없는 경우를 구분합니다.
+ *
+ * <p>정의되지 않은 열거값이나 타입이 일치하지 않는 필드 값은 명세에 따라 검증 실패로 처리합니다. 역직렬화
+ * 과정에서 확인한 필드 위치를 검증 실패 목록으로 변환하여 반환합니다.
+ *
+ * <p>본문 자체를 해석할 수 없는 경우에만 요청 형식 오류로 처리합니다.
  */
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
@@ -46,7 +55,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
 	@ExceptionHandler(ApiException.class)
 	ResponseEntity<Object> handleApiException(ApiException exception, WebRequest request) {
-		return respond(exception, exception.errorCode(), exception.getMessage(), null, exception.retryAfter(), request);
+		return respond(exception, exception.errorCode(), exception.getMessage(), exception.invalidFields(),
+				exception.retryAfter(), request);
 	}
 
 	@ExceptionHandler({ DataAccessResourceFailureException.class, CannotCreateTransactionException.class })
@@ -74,9 +84,14 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	@Override
 	protected ResponseEntity<Object> handleHttpMessageNotReadable(HttpMessageNotReadableException exception,
 			HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-		ErrorCode errorCode = exceedsReadConstraints(exception) ? ErrorCode.COMMON_PAYLOAD_TOO_LARGE
-				: ErrorCode.COMMON_BAD_REQUEST;
-		return respond(exception, errorCode, request);
+		if (exceedsReadConstraints(exception)) {
+			return respond(exception, ErrorCode.COMMON_PAYLOAD_TOO_LARGE, request);
+		}
+		InvalidFormatException invalidFormat = invalidFormat(exception);
+		if (invalidFormat != null) {
+			return respondValidationFailed(exception, List.of(invalidField(invalidFormat)), request);
+		}
+		return respond(exception, ErrorCode.COMMON_BAD_REQUEST, request);
 	}
 
 	@Override
@@ -171,6 +186,34 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 	//
 	// 해당 메시지는 요청 로케일에 따라 달라질 수 있으므로, API 명세에서 정의한 영어 문구를 일관되게 반환하도록
 	// 애플리케이션 설정에서 로케일을 고정합니다.
+	private InvalidFormatException invalidFormat(HttpMessageNotReadableException exception) {
+		for (Throwable cause = exception.getCause(); cause != null; cause = cause.getCause()) {
+			if (cause instanceof InvalidFormatException invalidFormat) {
+				return invalidFormat;
+			}
+		}
+		return null;
+	}
+
+	private InvalidField invalidField(InvalidFormatException exception) {
+		StringBuilder field = new StringBuilder();
+		for (JacksonException.Reference reference : exception.getPath()) {
+			if (reference.getPropertyName() != null) {
+				if (!field.isEmpty()) {
+					field.append('.');
+				}
+				field.append(reference.getPropertyName());
+			}
+			else if (reference.getIndex() >= 0) {
+				field.append('[').append(reference.getIndex()).append(']');
+			}
+		}
+		Class<?> targetType = exception.getTargetType();
+		String reason = targetType != null && targetType.isEnum() ? "must be one of the defined values"
+				: "must be a valid value";
+		return new InvalidField(!field.isEmpty() ? field.toString() : UNKNOWN_FIELD, reason);
+	}
+
 	private List<InvalidField> invalidFields(BindingResult bindingResult) {
 		return bindingResult.getFieldErrors()
 				.stream()
