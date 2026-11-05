@@ -23,6 +23,19 @@ read_parameter() {
 		--output text
 }
 
+# 등록되지 않아도 배포를 계속할 수 있는 선택 파라미터를 조회합니다.
+#
+# 허용 도메인처럼 필수가 아닌 설정값에 사용하며, 조회에 실패하면 빈 문자열을 반환합니다. 필수 설정값은 기존
+# 조회 함수를 사용하여 값이 없을 경우 배포가 실패하도록 유지합니다.
+read_optional_parameter() {
+	aws ssm get-parameter \
+		--region "$AWS_REGION" \
+		--name "${PARAMETER_PREFIX}/$1" \
+		--with-decryption \
+		--query 'Parameter.Value' \
+		--output text 2>/dev/null || true
+}
+
 DB_PASSWORD="$(read_parameter db-password)"
 GHCR_TOKEN="$(read_parameter ghcr-token)"
 GHCR_USER="$(read_parameter ghcr-username)"
@@ -31,6 +44,10 @@ CDN_DOMAIN="$(read_parameter cdn-domain)"
 BACKUPS_BUCKET="$(read_parameter backups-bucket)"
 ACME_EMAIL="$(read_parameter acme-email)"
 API_DOCS_PASSWORD_HASH="$(read_parameter api-docs-password-hash)"
+ADMIN_GOOGLE_CLIENT_ID="$(read_parameter admin-google-client-id)"
+ADMIN_ALLOWED_ADMINS="$(read_parameter admin-allowed-admins)"
+SESSION_ADMIN_SIGNING_KEY="$(read_parameter session-admin-signing-key)"
+ADMIN_ALLOWED_DOMAIN="$(read_optional_parameter admin-allowed-domain)"
 echo '파라미터 조회를 완료했습니다.'
 
 cd "$APP_DIR"
@@ -56,6 +73,10 @@ IMAGES_BUCKET=${IMAGES_BUCKET}
 CDN_DOMAIN=${CDN_DOMAIN}
 BACKUPS_BUCKET=${BACKUPS_BUCKET}
 AWS_REGION=${AWS_REGION}
+ADMIN_GOOGLE_CLIENT_ID='${ADMIN_GOOGLE_CLIENT_ID}'
+ADMIN_ALLOWED_ADMINS='${ADMIN_ALLOWED_ADMINS}'
+ADMIN_ALLOWED_DOMAIN='${ADMIN_ALLOWED_DOMAIN}'
+SESSION_ADMIN_SIGNING_KEY='${SESSION_ADMIN_SIGNING_KEY}'
 ENV
 umask 022
 echo '환경 파일 생성을 완료했습니다.'
