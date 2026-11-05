@@ -45,7 +45,7 @@ public class AdminAuthController {
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE,
 						this.sessionCookieFactory.adminSessionCookie(sessionValue).toString())
-				.body(new AdminLoginResponse(new AdminResponse(admin.name(), admin.email())));
+				.body(new AdminLoginResponse(AdminInfo.from(admin)));
 	}
 
 }

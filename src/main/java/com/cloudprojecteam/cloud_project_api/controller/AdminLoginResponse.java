@@ -1,4 +1,4 @@
 package com.cloudprojecteam.cloud_project_api.controller;
 
-public record AdminLoginResponse(AdminResponse admin) {
+public record AdminLoginResponse(AdminInfo admin) {
 }
