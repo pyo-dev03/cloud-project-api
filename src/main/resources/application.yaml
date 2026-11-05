@@ -151,6 +151,13 @@ photo:
   max-concurrent-processing: 2
   queue-timeout: 10s
 
+# 공간 목록에서 오래된 공간을 판정하는 기준 일수를 설정합니다.
+#
+# 오래됨 여부는 별도로 저장하지 않고 조회할 때마다 최근 수정 시각과 비교하여 계산합니다. 따라서 기준 일수가
+# 변경되어도 기존 데이터를 수정할 필요 없이 변경된 기준이 즉시 반영됩니다.
+space:
+  stale-after-days: 90
+
 logging:
   pattern:
     correlation: "[%X{traceId:-}] "

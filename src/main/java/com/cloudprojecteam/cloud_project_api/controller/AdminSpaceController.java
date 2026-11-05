@@ -38,6 +38,14 @@ public class AdminSpaceController {
 		this.photoUrlFactory = photoUrlFactory;
 	}
 
+	@GetMapping(SPACE_PATH)
+	SpaceListResponse listSpaces() {
+		return new SpaceListResponse(this.adminSpaceQueryService.findAllSummaries()
+				.stream()
+				.map(AdminSpaceSummary::from)
+				.toList());
+	}
+
 	@PostMapping(SPACE_PATH)
 	ResponseEntity<AdminSpace> createSpace(@Valid @RequestBody SpaceCreateRequest request) {
 		AdminSpaceDetailView view = this.spaceRegistrationService.register(request.toRegistration());
