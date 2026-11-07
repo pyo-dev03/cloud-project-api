@@ -45,6 +45,30 @@ public class Review {
 	protected Review() {
 	}
 
+	public static Review create(UUID id, UUID spaceId, UUID deviceId, LocalDate reviewDate, int rating,
+			String comment, OffsetDateTime createdAt) {
+		Review review = new Review();
+		review.id = id;
+		review.spaceId = spaceId;
+		review.deviceId = deviceId;
+		review.reviewDate = reviewDate;
+		review.rating = rating;
+		review.comment = comment;
+		review.createdAt = createdAt;
+		review.updatedAt = createdAt;
+		return review;
+	}
+
+	/**
+	 * 별점과 후기 내용을 모두 교체합니다. 후기 내용이 빈 값이면 기존 내용을 유지하지 않고 빈 값으로 교체하며, 최초
+	 * 등록 시각은 유지합니다.
+	 */
+	public void replace(int rating, String comment, OffsetDateTime updatedAt) {
+		this.rating = rating;
+		this.comment = comment;
+		this.updatedAt = updatedAt;
+	}
+
 	public UUID getSpaceId() {
 		return this.spaceId;
 	}
