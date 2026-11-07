@@ -88,6 +88,13 @@ services:
       API_DOCS_PASSWORD_HASH: ${API_DOCS_PASSWORD_HASH}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # 프론트엔드 빌드 산출물이 저장되는 호스트 디렉터리입니다. 릴리스 과정에서 호스트의 해당 디렉터리에
+      # 파일을 저장하고, Caddy 컨테이너에서는 읽기 전용으로 마운트합니다.
+      #
+      # 버전별 디렉터리를 가리키는 심볼릭 링크가 아닌 상위 디렉터리를 마운트합니다. 심볼릭 링크 자체를
+      # 마운트하면 컨테이너 생성 시점의 링크 대상이 고정되어 이후 링크를 교체해도 변경 사항이 반영되지
+      # 않을 수 있습니다.
+      - ${FRONTEND_DIR:-./frontend}:/srv/frontend:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
