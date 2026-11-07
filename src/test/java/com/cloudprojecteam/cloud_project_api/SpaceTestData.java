@@ -60,6 +60,20 @@ final class SpaceTestData {
 		return id;
 	}
 
+	UUID photoId(UUID spaceId, String role) {
+		return this.jdbcTemplate.queryForObject("select id from photos where space_id = ? and role = ?", UUID.class,
+				spaceId, role);
+	}
+
+	UUID insertUnattachedPhoto() {
+		UUID id = UUID.randomUUID();
+		this.jdbcTemplate.update("""
+				insert into photos (id, object_key, expires_at, created_at)
+				values (?, ?, now() + interval '1 day', now())
+				""", id, "photos/" + id + ".webp");
+		return id;
+	}
+
 	void insertReview(UUID spaceId, int rating, String comment, OffsetDateTime createdAt) {
 		this.jdbcTemplate.update("""
 				insert into reviews (id, space_id, device_id, review_date, rating, comment, created_at, updated_at)
