@@ -20,6 +20,18 @@ public sealed interface PlaceQuery {
 	record CoordinatePlace(GeoPoint point) implements PlaceQuery {
 	}
 
+	/**
+	 * 좌표 형식의 값이 위도 -90~90, 경도 -180~180 범위 안에 있는지 확인합니다. 형식 검사는 {@link #PATTERN}이
+	 * 담당하므로 좌표 형식이 아니거나 형식이 맞지 않는 값은 이 검사에서 통과시킵니다.
+	 */
+	static boolean hasCoordinatesInRange(String value) {
+		if (value == null || !value.matches(PATTERN) || !value.startsWith("geo:")) {
+			return true;
+		}
+		GeoPoint point = ((CoordinatePlace) parse(value)).point();
+		return Math.abs(point.lat()) <= 90 && Math.abs(point.lng()) <= 180;
+	}
+
 	static PlaceQuery parse(String value) {
 		if (value.startsWith("building:")) {
 			return new BuildingPlace(UUID.fromString(value.substring("building:".length())));

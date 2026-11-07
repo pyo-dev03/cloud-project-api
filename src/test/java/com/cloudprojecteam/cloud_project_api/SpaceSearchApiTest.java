@@ -134,6 +134,17 @@ class SpaceSearchApiTest {
 	}
 
 	@Test
+	void coordinatesOutOfRangeAreRejected() throws Exception {
+		HttpResponse<String> response = get("/api/spaces/search?origin=geo:91,127.0805&purpose=SOLO&headcount=1");
+
+		assertThat(response.statusCode()).isEqualTo(400);
+		JsonNode field = JSON.readTree(response.body()).get("error").get("details").get("fields").get(0);
+		assertThat(field.get("field").asString()).isEqualTo("origin");
+		assertThat(field.get("reason").asString())
+			.isEqualTo("latitude must be between -90 and 90 and longitude between -180 and 180");
+	}
+
+	@Test
 	void invalidParametersAreReportedTogether() throws Exception {
 		HttpResponse<String> response = get(
 				"/api/spaces/search?origin=" + ORIGIN + "&purpose=SOLO&headcount=11&require=QUIET,QUIET");

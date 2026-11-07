@@ -50,7 +50,7 @@ public class SpaceSearchController {
 	@GetMapping("/api/spaces/search")
 	SpaceSearchResponse searchSpaces(
 			@RequestParam(required = false) @NotNull @Pattern(regexp = PlaceQuery.PATTERN,
-					message = PlaceQuery.PATTERN_MESSAGE) String origin,
+					message = PlaceQuery.PATTERN_MESSAGE) @CoordinatesInRange String origin,
 			@RequestParam(required = false) @NotNull Purpose purpose,
 			@RequestParam(required = false) @NotNull @Range(min = 1, max = 10) Integer headcount,
 			@RequestParam(required = false) @UniqueElements(message = DUPLICATES_MESSAGE) List<Requirement> require,
