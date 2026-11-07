@@ -14,23 +14,27 @@ class KakaoWalkRouteFinderTest {
 
 	@Test
 	void responseIsConvertedToRouteInLatitudeLongitudeOrder() {
-		KakaoWalkRouteFinder.DirectionsResponse response = JSON.readValue("""
+		KakaoWalkRouteFinder.WalkResponse response = JSON.readValue("""
 				{
-				  "trans_id": "test",
-				  "routes": [{
-				    "result_code": 0,
-				    "result_message": "길찾기 성공",
-				    "summary": { "distance": 450, "duration": 361 },
-				    "sections": [{
-				      "distance": 450, "duration": 361,
-				      "roads": [
-				        { "distance": 200, "duration": 160, "vertexes": [127.0803, 37.2467, 127.0809, 37.2459] },
-				        { "distance": 250, "duration": 201, "vertexes": [127.0817, 37.2441] }
+				  "status": "OK",
+				  "route": {
+				    "properties": { "totalDistance": 450, "totalTime": 361, "landingUrl": "https://map.kakao.com" },
+				    "legs": [{
+				      "properties": { "distance": 450, "time": 361 },
+				      "steps": [
+				        {
+				          "properties": { "distance": 200, "time": 160, "guidance": "직진", "x": 127.0803, "y": 37.2467 },
+				          "path": { "points": [[127.0803, 37.2467], [127.0809, 37.2459]] }
+				        },
+				        {
+				          "properties": { "distance": 250, "time": 201, "guidance": "좌회전", "x": 127.0809, "y": 37.2459 },
+				          "path": { "points": [[127.0809, 37.2459], [127.0817, 37.2441]] }
+				        }
 				      ]
 				    }]
-				  }]
+				  }
 				}
-				""", KakaoWalkRouteFinder.DirectionsResponse.class);
+				""", KakaoWalkRouteFinder.WalkResponse.class);
 
 		WalkRoute route = KakaoWalkRouteFinder.toRoute(response).orElseThrow();
 
@@ -43,9 +47,9 @@ class KakaoWalkRouteFinderTest {
 
 	@Test
 	void failedSearchIsTreatedAsMissingRoute() {
-		KakaoWalkRouteFinder.DirectionsResponse response = JSON.readValue("""
-				{ "routes": [{ "result_code": 104, "result_message": "출발지와 도착지가 너무 가까움" }] }
-				""", KakaoWalkRouteFinder.DirectionsResponse.class);
+		KakaoWalkRouteFinder.WalkResponse response = JSON.readValue("""
+				{ "status": "ROUTE_RESULT_NOT_FOUND" }
+				""", KakaoWalkRouteFinder.WalkResponse.class);
 
 		assertThat(KakaoWalkRouteFinder.toRoute(response)).isEmpty();
 	}
