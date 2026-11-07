@@ -118,6 +118,22 @@ class SpaceSearchApiTest {
 	}
 
 	@Test
+	void decreaseHeadcountSuggestsLargestHeadcountWithCandidates() throws Exception {
+		this.spaces.insert(new NewSpace().tables(10, 2, 5));
+		this.spaces.insert(new NewSpace().tables(10, 2, 5));
+
+		JsonNode body = search("purpose=SOLO&headcount=4&searchedAt=" + AFTERNOON);
+
+		JsonNode alternatives = body.get("alternatives");
+		assertThat(alternatives).hasSize(1);
+		JsonNode decrease = alternatives.get(0);
+		assertThat(decrease.get("type").asString()).isEqualTo("DECREASE_HEADCOUNT");
+		assertThat(decrease.get("headcount").asInt()).isEqualTo(2);
+		assertThat(decrease.get("count").asInt()).isEqualTo(2);
+		assertThat(decrease.get("query").get("headcount").asInt()).isEqualTo(2);
+	}
+
+	@Test
 	void invalidParametersAreReportedTogether() throws Exception {
 		HttpResponse<String> response = get(
 				"/api/spaces/search?origin=" + ORIGIN + "&purpose=SOLO&headcount=11&require=QUIET,QUIET");

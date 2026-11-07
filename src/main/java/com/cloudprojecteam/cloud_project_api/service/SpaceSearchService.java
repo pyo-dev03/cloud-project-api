@@ -24,7 +24,8 @@ import org.springframework.transaction.annotation.Transactional;
  * <p>점수가 같으면 거리가 가까운 순서, 거리도 같으면 공간 식별자 문자열 순서로 정렬하여 순위를 고정합니다.
  *
  * <p>검색 결과가 없을 때만 필요 조건 제거, 인원 감소, 필요 조건 전체 제거 순서로 대안을 만들고, 최초 검색과 같은
- * 기준 시각으로 후보 수를 계산합니다. 후보가 없는 대안은 제외하고 후보 수가 많은 순서로 최대 3개를 반환합니다.
+ * 기준 시각으로 후보 수를 계산합니다. 인원 감소 대안은 요청 인원보다 적은 인원 중 후보가 있는 가장 큰 인원으로
+ * 만듭니다. 후보가 없는 대안은 제외하고 후보 수가 많은 순서로 최대 3개를 반환합니다.
  */
 @Service
 public class SpaceSearchService {
@@ -78,10 +79,14 @@ public class SpaceSearchService {
 			alternatives.add(new SpaceSearchResult.Alternative(AlternativeType.DROP_REQUIREMENT, requirement, null,
 					filter(spaces, relaxed, searchedAt).size(), relaxed));
 		}
-		if (condition.headcount() >= 2) {
-			SearchCondition relaxed = condition.withHeadcount(condition.headcount() - 1);
-			alternatives.add(new SpaceSearchResult.Alternative(AlternativeType.DECREASE_HEADCOUNT, null,
-					relaxed.headcount(), filter(spaces, relaxed, searchedAt).size(), relaxed));
+		for (int headcount = condition.headcount() - 1; headcount >= 1; headcount--) {
+			SearchCondition relaxed = condition.withHeadcount(headcount);
+			int count = filter(spaces, relaxed, searchedAt).size();
+			if (count > 0) {
+				alternatives.add(new SpaceSearchResult.Alternative(AlternativeType.DECREASE_HEADCOUNT, null, headcount,
+						count, relaxed));
+				break;
+			}
 		}
 		if (condition.requirements().size() >= 2) {
 			SearchCondition relaxed = condition.withoutRequirements();
