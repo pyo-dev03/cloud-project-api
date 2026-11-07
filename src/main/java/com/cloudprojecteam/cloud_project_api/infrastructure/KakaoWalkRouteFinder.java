@@ -27,8 +27,9 @@ import org.springframework.web.client.RestClientException;
  * <p>외부 호출이 지연되면 화면 진입이 늦어지므로 연결과 응답 대기 시간을 짧게 제한합니다. 시간 안에 응답하지 않으면
  * 직선 경로로 대체합니다.
  *
- * <p>REST API 키가 설정되지 않았거나, 호출에 실패했거나, 응답 상태가 성공이 아니면 빈 값을 반환하여 직선 경로로
- * 대체합니다.
+ * <p>REST API 키가 설정되지 않았거나, 호출에 실패했거나, 응답 상태가 성공이 아니거나, 응답 좌표 형식이 예상과
+ * 다르면 빈 값을 반환하여 직선 경로로 대체합니다. 외부 응답 형식 문제로 사용자 요청이 실패하지 않도록 하기
+ * 위함입니다.
  */
 @Component
 public class KakaoWalkRouteFinder implements WalkRouteFinder {
@@ -79,6 +80,10 @@ public class KakaoWalkRouteFinder implements WalkRouteFinder {
 			logger.warn("Kakao walk route request failed", exception);
 			return Optional.empty();
 		}
+		catch (RuntimeException exception) {
+			logger.warn("Kakao walk route response could not be converted", exception);
+			return Optional.empty();
+		}
 	}
 
 	static Optional<WalkRoute> toRoute(WalkResponse response) {
@@ -99,6 +104,9 @@ public class KakaoWalkRouteFinder implements WalkRouteFinder {
 					continue;
 				}
 				for (List<Double> point : step.path().points()) {
+					if (point == null || point.size() < 2 || point.get(0) == null || point.get(1) == null) {
+						return Optional.empty();
+					}
 					GeoPoint next = new GeoPoint(point.get(1), point.get(0));
 					if (path.isEmpty() || !path.getLast().equals(next)) {
 						path.add(next);

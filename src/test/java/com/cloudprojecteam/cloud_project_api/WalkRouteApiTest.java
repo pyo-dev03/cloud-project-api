@@ -100,6 +100,15 @@ class WalkRouteApiTest {
 		assertThat(field.get("reason").asString()).isEqualTo("must match building:{uuid} or geo:{lat},{lng}");
 	}
 
+	@Test
+	void coordinatesOutOfRangeAreRejected() throws Exception {
+		HttpResponse<String> response = get("/api/routes/walk?origin=geo:37.2467,181&destination=" + ENGINEERING);
+
+		assertThat(response.statusCode()).isEqualTo(400);
+		JsonNode field = JSON.readTree(response.body()).get("error").get("details").get("fields").get(0);
+		assertThat(field.get("field").asString()).isEqualTo("origin");
+	}
+
 	private HttpResponse<String> get(String path) throws Exception {
 		return CLIENT.send(HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + path)).GET().build(),
 				HttpResponse.BodyHandlers.ofString(UTF_8));

@@ -27,9 +27,9 @@ public class WalkRouteController {
 	@GetMapping("/api/routes/walk")
 	WalkRouteResponse getWalkRoute(
 			@RequestParam(required = false) @NotNull @Pattern(regexp = PlaceQuery.PATTERN,
-					message = PlaceQuery.PATTERN_MESSAGE) String origin,
+					message = PlaceQuery.PATTERN_MESSAGE) @CoordinatesInRange String origin,
 			@RequestParam(required = false) @NotNull @Pattern(regexp = PlaceQuery.PATTERN,
-					message = PlaceQuery.PATTERN_MESSAGE) String destination) {
+					message = PlaceQuery.PATTERN_MESSAGE) @CoordinatesInRange String destination) {
 		WalkRoute route = this.walkRouteService.find(PlaceQuery.parse(origin), PlaceQuery.parse(destination));
 		return new WalkRouteResponse(route.distanceMeters(), route.walkMinutes(), route.path(), route.approximate());
 	}

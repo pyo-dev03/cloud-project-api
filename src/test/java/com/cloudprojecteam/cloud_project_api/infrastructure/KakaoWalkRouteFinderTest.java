@@ -55,6 +55,21 @@ class KakaoWalkRouteFinderTest {
 	}
 
 	@Test
+	void malformedPointIsTreatedAsMissingRoute() {
+		KakaoWalkRouteFinder.WalkResponse response = JSON.readValue("""
+				{
+				  "status": "OK",
+				  "route": {
+				    "properties": { "totalDistance": 450, "totalTime": 361 },
+				    "legs": [{ "steps": [{ "path": { "points": [[127.0803, 37.2467], [127.0809]] } }] }]
+				  }
+				}
+				""", KakaoWalkRouteFinder.WalkResponse.class);
+
+		assertThat(KakaoWalkRouteFinder.toRoute(response)).isEmpty();
+	}
+
+	@Test
 	void missingKeySkipsExternalCall() {
 		KakaoWalkRouteFinder finder = new KakaoWalkRouteFinder(new KakaoProperties(""));
 
