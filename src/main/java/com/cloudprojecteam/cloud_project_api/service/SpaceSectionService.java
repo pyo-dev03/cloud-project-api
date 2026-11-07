@@ -138,7 +138,7 @@ public class SpaceSectionService {
 		Space space = findSpace(spaceId);
 		space.changeVisibility(isPublic);
 		this.spaceActivityRepository.saveAndFlush(
-				SpaceActivity.visibilityChange(UuidV7.generate(), space.getId(), admin, OffsetDateTime.now()));
+				SpaceActivity.visibilityChange(UuidV7.generate(), space.getId(), admin, OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS)));
 		return this.adminSpaceQueryService.toDetailView(space);
 	}
 
