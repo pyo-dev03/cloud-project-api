@@ -59,6 +59,50 @@ public class SpaceActivity {
 		return activity;
 	}
 
+	/**
+	 * 섹션 수정 이력을 생성합니다. 작업자는 요청 본문이 아닌 현재 세션으로 인증된 관리자입니다.
+	 */
+	public static SpaceActivity sectionUpdate(UUID id, UUID spaceId, SpaceSection section, Admin admin,
+			OffsetDateTime occurredAt) {
+		SpaceActivity activity = new SpaceActivity();
+		activity.id = id;
+		activity.spaceId = spaceId;
+		activity.type = SpaceActivityType.SECTION_UPDATE;
+		activity.section = section;
+		activity.adminEmail = admin.email();
+		activity.adminName = admin.name();
+		activity.occurredAt = occurredAt;
+		return activity;
+	}
+
+	/**
+	 * 공개 상태 변경 이력을 생성합니다. 최근 수정 시각 계산에서는 제외되는 작업입니다.
+	 */
+	public static SpaceActivity visibilityChange(UUID id, UUID spaceId, Admin admin, OffsetDateTime occurredAt) {
+		SpaceActivity activity = new SpaceActivity();
+		activity.id = id;
+		activity.spaceId = spaceId;
+		activity.type = SpaceActivityType.VISIBILITY_CHANGE;
+		activity.adminEmail = admin.email();
+		activity.adminName = admin.name();
+		activity.occurredAt = occurredAt;
+		return activity;
+	}
+
+	/**
+	 * 재조사 처리 이력을 생성합니다. 작업자는 현재 세션으로 인증된 관리자입니다.
+	 */
+	public static SpaceActivity reinspectionResolve(UUID id, UUID spaceId, Admin admin, OffsetDateTime occurredAt) {
+		SpaceActivity activity = new SpaceActivity();
+		activity.id = id;
+		activity.spaceId = spaceId;
+		activity.type = SpaceActivityType.REINSPECTION_RESOLVE;
+		activity.adminEmail = admin.email();
+		activity.adminName = admin.name();
+		activity.occurredAt = occurredAt;
+		return activity;
+	}
+
 	public SpaceActivityType getType() {
 		return this.type;
 	}

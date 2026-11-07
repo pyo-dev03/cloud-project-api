@@ -31,6 +31,18 @@ public interface SpaceRepository extends JpaRepository<Space, UUID> {
 			""")
 	Optional<Space> findWithBuildingById(@Param("spaceId") UUID spaceId);
 
+	/**
+	 * 공개 공간 전체를 건물과 이용 목적과 함께 조회합니다. 공간 검색은 조건 판단과 점수 계산을 애플리케이션에서
+	 * 처리하므로 공개 공간을 한 번에 가져옵니다.
+	 */
+	@Query("""
+			select distinct space from Space space
+			join fetch space.building
+			left join fetch space.purposes
+			where space.isPublic = true
+			""")
+	List<Space> findAllPublicWithBuilding();
+
 	@Query("""
 			select new com.cloudprojecteam.cloud_project_api.infrastructure.SpaceListRow(
 				space.id, space.name, building.id, building.name, space.isPublic,

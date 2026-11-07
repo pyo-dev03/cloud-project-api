@@ -38,7 +38,7 @@ public class PhotoUploadService {
 
 	static final String PROCESSING_LIMITER_KEY = "photo-processing";
 
-	private static final Duration UNATTACHED_RETENTION = Duration.ofHours(24);
+	static final Duration UNATTACHED_RETENTION = Duration.ofHours(24);
 
 	private static final Set<String> SUPPORTED_CONTENT_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
 
