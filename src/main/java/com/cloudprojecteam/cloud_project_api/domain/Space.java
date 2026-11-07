@@ -155,6 +155,10 @@ public class Space {
 		this.note = impressions.note();
 	}
 
+	public void changeVisibility(boolean isPublic) {
+		this.isPublic = isPublic;
+	}
+
 	public UUID getId() {
 		return this.id;
 	}
