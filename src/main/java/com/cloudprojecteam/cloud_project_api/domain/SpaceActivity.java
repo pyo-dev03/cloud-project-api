@@ -59,6 +59,22 @@ public class SpaceActivity {
 		return activity;
 	}
 
+	/**
+	 * 섹션 수정 이력을 생성합니다. 작업자는 요청 본문이 아닌 현재 세션으로 인증된 관리자입니다.
+	 */
+	public static SpaceActivity sectionUpdate(UUID id, UUID spaceId, SpaceSection section, Admin admin,
+			OffsetDateTime occurredAt) {
+		SpaceActivity activity = new SpaceActivity();
+		activity.id = id;
+		activity.spaceId = spaceId;
+		activity.type = SpaceActivityType.SECTION_UPDATE;
+		activity.section = section;
+		activity.adminEmail = admin.email();
+		activity.adminName = admin.name();
+		activity.occurredAt = occurredAt;
+		return activity;
+	}
+
 	public SpaceActivityType getType() {
 		return this.type;
 	}
