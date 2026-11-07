@@ -81,6 +81,14 @@ public class ReinspectionRequest {
 		this.updatedAt = updatedAt;
 	}
 
+	/**
+	 * 요청을 처리 결과에 연결하여 처리 완료 상태로 바꿉니다.
+	 */
+	public void resolve(UUID resultId, OffsetDateTime resolvedAt) {
+		this.resultId = resultId;
+		this.updatedAt = resolvedAt;
+	}
+
 	public UUID getId() {
 		return this.id;
 	}

@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
@@ -41,6 +42,20 @@ public interface ReinspectionRequestRepository extends JpaRepository<Reinspectio
 			""")
 	Optional<ReinspectionRequest> findPendingWithCategories(@Param("spaceId") UUID spaceId,
 			@Param("deviceId") UUID deviceId);
+
+	/**
+	 * 공간의 처리 대기 중인 요청을 쓰기 잠금과 함께 조회합니다.
+	 *
+	 * <p>두 관리자가 같은 공간의 요청을 동시에 처리하면 나중에 실행된 요청은 먼저 실행된 처리가 끝날 때까지 기다립니다.
+	 * 먼저 실행된 처리가 완료되면 해당 요청은 더 이상 처리 대기 상태가 아니므로 조회되지 않고, 확인 결과가 중복으로
+	 * 생성되지 않습니다.
+	 */
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("""
+			select request from ReinspectionRequest request
+			where request.spaceId = :spaceId and request.resultId is null
+			""")
+	List<ReinspectionRequest> findPendingForUpdate(@Param("spaceId") UUID spaceId);
 
 	/**
 	 * 처리 결과에 연결된 재조사 요청을 항목과 함께 조회합니다. 결과마다 항목을 따로 조회하지 않도록 한 번의

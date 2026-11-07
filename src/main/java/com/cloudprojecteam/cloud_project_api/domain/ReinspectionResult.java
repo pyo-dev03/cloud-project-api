@@ -31,6 +31,15 @@ public class ReinspectionResult {
 	protected ReinspectionResult() {
 	}
 
+	public static ReinspectionResult create(UUID id, UUID spaceId, String result, OffsetDateTime resolvedAt) {
+		ReinspectionResult reinspectionResult = new ReinspectionResult();
+		reinspectionResult.id = id;
+		reinspectionResult.spaceId = spaceId;
+		reinspectionResult.result = result;
+		reinspectionResult.resolvedAt = resolvedAt;
+		return reinspectionResult;
+	}
+
 	public UUID getId() {
 		return this.id;
 	}
