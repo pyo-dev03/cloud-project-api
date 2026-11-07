@@ -2,7 +2,9 @@ package com.cloudprojecteam.cloud_project_api.infrastructure;
 
 import com.cloudprojecteam.cloud_project_api.domain.Review;
 import java.util.Collection;
+import java.time.LocalDate;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -15,6 +17,8 @@ import org.springframework.data.repository.query.Param;
  * 조회합니다. 공간마다 쿼리를 반복하면 후보 수에 비례해 쿼리 수가 늘어나기 때문입니다.
  */
 public interface ReviewRepository extends JpaRepository<Review, UUID> {
+
+	Optional<Review> findBySpaceIdAndDeviceIdAndReviewDate(UUID spaceId, UUID deviceId, LocalDate reviewDate);
 
 	@Query("""
 			select new com.cloudprojecteam.cloud_project_api.infrastructure.RatingSummaryRow(
