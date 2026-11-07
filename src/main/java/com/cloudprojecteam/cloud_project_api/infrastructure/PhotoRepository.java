@@ -32,6 +32,21 @@ public interface PhotoRepository extends JpaRepository<Photo, UUID> {
 	int attachToSpace(@Param("photoId") UUID photoId, @Param("spaceId") UUID spaceId, @Param("role") PhotoRole role,
 			@Param("sortOrder") Integer sortOrder);
 
+	/**
+	 * 공간에 연결된 사진을 모두 연결 해제하고 삭제 예정 시각을 설정합니다.
+	 *
+	 * <p>사진 섹션을 수정할 때 기존 연결을 먼저 해제한 뒤 요청한 사진만 다시 연결합니다. 사진의 역할을 서로 바꾸는
+	 * 요청에서도 역할별 유일성 제약에 걸리지 않도록 하기 위한 순서입니다. 다시 연결하지 않은 사진은 사진 정리 작업에서
+	 * 삭제합니다.
+	 */
+	@Modifying(flushAutomatically = true)
+	@Query("""
+			update Photo photo
+			set photo.spaceId = null, photo.role = null, photo.sortOrder = null, photo.expiresAt = :expiresAt
+			where photo.spaceId = :spaceId
+			""")
+	int detachAllFromSpace(@Param("spaceId") UUID spaceId, @Param("expiresAt") OffsetDateTime expiresAt);
+
 	List<Photo> findBySpaceId(UUID spaceId);
 
 	List<Photo> findBySpaceIdInOrderBySortOrderAsc(Collection<UUID> spaceIds);

@@ -122,6 +122,39 @@ public class Space {
 		return space;
 	}
 
+	/**
+	 * 위치 섹션을 교체합니다. 건물이 바뀌면 층이 새 건물의 층 범위에 포함되는지 호출부에서 먼저 검증합니다.
+	 */
+	public void changeLocation(Building building, SpaceLocation location) {
+		this.building = building;
+		this.name = location.name();
+		this.floor = location.floor();
+		this.locationDetail = location.locationDetail();
+		this.purposes.clear();
+		this.purposes.addAll(location.purposes());
+	}
+
+	public void changeRules(SpaceRules rules) {
+		this.cafe = rules.cafe();
+		this.talkAllowed = rules.talkAllowed();
+		this.openMinuteOfDay = rules.openMinuteOfDay();
+		this.closeMinuteOfDay = rules.closeMinuteOfDay();
+		this.noiseLevel = rules.noiseLevel();
+	}
+
+	public void changeFacilities(SpaceFacilities facilities) {
+		this.tableCount = facilities.tableCount();
+		this.maxSeatsPerTable = facilities.maxSeatsPerTable();
+		this.chargeableTables = facilities.chargeableTables();
+		this.freeWifi = facilities.freeWifi();
+	}
+
+	public void changeImpressions(SpaceImpressions impressions) {
+		this.pros = impressions.pros();
+		this.cons = impressions.cons();
+		this.note = impressions.note();
+	}
+
 	public UUID getId() {
 		return this.id;
 	}
