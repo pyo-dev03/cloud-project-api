@@ -9,6 +9,7 @@ import com.cloudprojecteam.cloud_project_api.domain.Space;
 import com.cloudprojecteam.cloud_project_api.infrastructure.ReinspectionRequestRepository;
 import com.cloudprojecteam.cloud_project_api.infrastructure.SpaceRepository;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -45,7 +46,7 @@ public class ReinspectionRequestService {
 		this.spaceRepository.findById(spaceId)
 				.filter(Space::isPublic)
 				.orElseThrow(() -> new ApiException(ErrorCode.SPACE_NOT_FOUND));
-		OffsetDateTime now = OffsetDateTime.now();
+		OffsetDateTime now = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
 		Optional<ReinspectionRequest> pending = this.reinspectionRequestRepository
 				.findPendingWithCategories(spaceId, deviceId);
 		if (pending.isPresent()) {
