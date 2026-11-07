@@ -60,6 +60,42 @@ final class SpaceTestData {
 		return id;
 	}
 
+	void insertReview(UUID spaceId, int rating, String comment, OffsetDateTime createdAt) {
+		this.jdbcTemplate.update("""
+				insert into reviews (id, space_id, device_id, review_date, rating, comment, created_at, updated_at)
+				values (?, ?, ?, ?, ?, ?, ?, ?)
+				""", UUID.randomUUID(), spaceId, UUID.randomUUID(), createdAt.toLocalDate(), rating, comment,
+				createdAt, createdAt);
+	}
+
+	/**
+	 * 처리 완료된 재조사 결과를 등록합니다. 전달한 항목 목록마다 결과에 연결된 재조사 요청을 하나씩 등록합니다.
+	 */
+	void insertResolvedReinspection(UUID spaceId, String result, OffsetDateTime resolvedAt,
+			List<List<String>> requestCategories) {
+		UUID resultId = UUID.randomUUID();
+		this.jdbcTemplate.update("insert into reinspection_results (id, space_id, result, resolved_at) values (?, ?, ?, ?)",
+				resultId, spaceId, result, resolvedAt);
+		for (List<String> categories : requestCategories) {
+			UUID requestId = insertReinspectionRequest(spaceId, UUID.randomUUID(), categories, resolvedAt);
+			this.jdbcTemplate.update("update reinspection_requests set result_id = ? where id = ?", resultId,
+					requestId);
+		}
+	}
+
+	UUID insertReinspectionRequest(UUID spaceId, UUID deviceId, List<String> categories, OffsetDateTime createdAt) {
+		UUID requestId = UUID.randomUUID();
+		this.jdbcTemplate.update("""
+				insert into reinspection_requests (id, space_id, device_id, created_at, updated_at)
+				values (?, ?, ?, ?, ?)
+				""", requestId, spaceId, deviceId, createdAt, createdAt);
+		for (String category : categories) {
+			this.jdbcTemplate.update("insert into reinspection_request_categories (request_id, category) values (?, ?)",
+					requestId, category);
+		}
+		return requestId;
+	}
+
 	/**
 	 * 테스트에서 변경할 필드만 지정할 수 있도록 기본값을 가진 공간 정보입니다. 기본값은 공학관에 있고 24시간 이용할 수
 	 * 있는 조용한 공개 공간입니다.

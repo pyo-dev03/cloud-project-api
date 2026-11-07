@@ -1,12 +1,26 @@
 package com.cloudprojecteam.cloud_project_api.infrastructure;
 
 import com.cloudprojecteam.cloud_project_api.domain.ReinspectionRequest;
+import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 public interface ReinspectionRequestRepository extends JpaRepository<ReinspectionRequest, UUID> {
 
 	List<ReinspectionRequest> findBySpaceIdAndResultIdIsNullOrderByCreatedAtDesc(UUID spaceId);
+
+	/**
+	 * 처리 결과에 연결된 재조사 요청을 항목과 함께 조회합니다. 결과마다 항목을 따로 조회하지 않도록 한 번의
+	 * 쿼리로 가져옵니다.
+	 */
+	@Query("""
+			select distinct request from ReinspectionRequest request
+			left join fetch request.categories
+			where request.resultId in :resultIds
+			""")
+	List<ReinspectionRequest> findWithCategoriesByResultIdIn(@Param("resultIds") Collection<UUID> resultIds);
 
 }

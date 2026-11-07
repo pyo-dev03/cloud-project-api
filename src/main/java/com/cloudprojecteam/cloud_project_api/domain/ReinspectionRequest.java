@@ -53,6 +53,10 @@ public class ReinspectionRequest {
 		return this.id;
 	}
 
+	public UUID getResultId() {
+		return this.resultId;
+	}
+
 	public String getDetail() {
 		return this.detail;
 	}
