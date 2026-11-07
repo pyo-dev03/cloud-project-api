@@ -48,6 +48,7 @@ ADMIN_GOOGLE_CLIENT_ID="$(read_parameter admin-google-client-id)"
 ADMIN_ALLOWED_ADMINS="$(read_parameter admin-allowed-admins)"
 SESSION_ADMIN_SIGNING_KEY="$(read_parameter session-admin-signing-key)"
 ADMIN_ALLOWED_DOMAIN="$(read_optional_parameter admin-allowed-domain)"
+KAKAO_REST_API_KEY="$(read_optional_parameter kakao-rest-api-key)"
 echo '파라미터 조회를 완료했습니다.'
 
 cd "$APP_DIR"
@@ -77,6 +78,7 @@ ADMIN_GOOGLE_CLIENT_ID='${ADMIN_GOOGLE_CLIENT_ID}'
 ADMIN_ALLOWED_ADMINS='${ADMIN_ALLOWED_ADMINS}'
 ADMIN_ALLOWED_DOMAIN='${ADMIN_ALLOWED_DOMAIN}'
 SESSION_ADMIN_SIGNING_KEY='${SESSION_ADMIN_SIGNING_KEY}'
+KAKAO_REST_API_KEY='${KAKAO_REST_API_KEY}'
 ENV
 umask 022
 echo '환경 파일 생성을 완료했습니다.'
