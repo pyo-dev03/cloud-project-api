@@ -20,6 +20,7 @@ import com.cloudprojecteam.cloud_project_api.infrastructure.PhotoRepository;
 import com.cloudprojecteam.cloud_project_api.infrastructure.SpaceActivityRepository;
 import com.cloudprojecteam.cloud_project_api.infrastructure.SpaceRepository;
 import java.time.OffsetDateTime;
+import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -87,7 +88,7 @@ public class SpaceSectionService {
 			throw new ApiException(ErrorCode.COMMON_VALIDATION_FAILED, duplicates);
 		}
 		this.photoRepository.detachAllFromSpace(spaceId,
-				OffsetDateTime.now().plus(PhotoUploadService.UNATTACHED_RETENTION));
+				OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS).plus(PhotoUploadService.UNATTACHED_RETENTION));
 		List<InvalidField> failures = new ArrayList<>();
 		for (PhotoSlot slot : slots) {
 			if (this.photoRepository.attachToSpace(slot.photoId(), spaceId, slot.role(), slot.sortOrder()) == 0) {
@@ -135,7 +136,7 @@ public class SpaceSectionService {
 
 	private AdminSpaceDetailView recorded(Space space, SpaceSection section, Admin admin) {
 		this.spaceActivityRepository.saveAndFlush(
-				SpaceActivity.sectionUpdate(UuidV7.generate(), space.getId(), section, admin, OffsetDateTime.now()));
+				SpaceActivity.sectionUpdate(UuidV7.generate(), space.getId(), section, admin, OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS)));
 		return this.adminSpaceQueryService.toDetailView(space);
 	}
 
