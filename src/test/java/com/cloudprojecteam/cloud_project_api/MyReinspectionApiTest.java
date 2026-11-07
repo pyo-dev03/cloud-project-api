@@ -123,6 +123,16 @@ class MyReinspectionApiTest {
 	}
 
 	@Test
+	void nullCategoryIsRejected() throws Exception {
+		UUID spaceId = this.spaces.insert(new NewSpace());
+
+		HttpResponse<String> response = send(put(spaceId, null, "{ \"categories\": [null], \"detail\": null }"));
+
+		assertThat(response.statusCode()).isEqualTo(400);
+		assertThat(reasons(response)).containsExactly("categories[0]: must not be null");
+	}
+
+	@Test
 	void privateSpaceIsNotFound() throws Exception {
 		UUID spaceId = this.spaces.insert(new NewSpace().privateSpace());
 

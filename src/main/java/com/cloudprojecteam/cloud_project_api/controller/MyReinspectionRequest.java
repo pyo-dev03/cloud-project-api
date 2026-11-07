@@ -2,6 +2,7 @@ package com.cloudprojecteam.cloud_project_api.controller;
 
 import com.cloudprojecteam.cloud_project_api.domain.ReinspectionCategory;
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 import java.util.List;
 import org.hibernate.validator.constraints.UniqueElements;
@@ -14,6 +15,6 @@ import org.hibernate.validator.constraints.UniqueElements;
  */
 public record MyReinspectionRequest(
 		@NotEmpty(message = "must contain at least 1 item") @UniqueElements(
-				message = "must not contain duplicates") List<ReinspectionCategory> categories,
+				message = "must not contain duplicates") List<@NotNull ReinspectionCategory> categories,
 		@Size(max = 300, message = "must be at most 300 characters") String detail) {
 }
