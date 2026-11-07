@@ -4,6 +4,9 @@
 set -euo pipefail
 
 APP_DIR=/srv/app
+# 프론트엔드 빌드 산출물을 저장하는 디렉터리입니다. 릴리스 과정에서 하위에 버전별
+# 디렉터리를 생성하고, `current` 심볼릭 링크로 현재 배포된 버전을 가리키도록 관리합니다.
+FRONTEND_DIR=/srv/app/frontend
 AWS_REGION=ap-northeast-2
 PARAMETER_PREFIX=/cloud-project
 HEALTH_RETRIES=30
@@ -43,6 +46,7 @@ PHOTO_BUCKET="$(read_parameter images-bucket)"
 PHOTO_CDN_DOMAIN="$(read_parameter cdn-domain)"
 BACKUPS_BUCKET="$(read_parameter backups-bucket)"
 ACME_EMAIL="$(read_parameter acme-email)"
+SITE_ADDRESS="$(read_parameter site-address)"
 API_DOCS_PASSWORD_HASH="$(read_parameter api-docs-password-hash)"
 ADMIN_GOOGLE_CLIENT_ID="$(read_parameter admin-google-client-id)"
 ADMIN_ALLOWED_ADMINS="$(read_parameter admin-allowed-admins)"
@@ -52,6 +56,14 @@ KAKAO_REST_API_KEY="$(read_optional_parameter kakao-rest-api-key)"
 echo '파라미터 조회를 완료했습니다.'
 
 cd "$APP_DIR"
+
+# 프론트엔드 빌드 산출물을 저장할 디렉터리를 미리 생성합니다. Caddy가 해당 디렉터리를
+# 읽기 전용으로 마운트하므로, 디렉터리가 없을 경우 마운트 대상이 의도와 다르게 생성될
+# 수 있습니다.
+#
+# 첫 프론트엔드 배포 전에는 `current` 심볼릭 링크가 없어 정적 파일 요청에 HTTP 404를
+# 반환합니다. 이 상태에서도 애플리케이션 배포는 정상적으로 완료됩니다.
+mkdir -p "${FRONTEND_DIR}/releases"
 
 # 환경 파일에 DB 비밀번호가 포함되므로 파일 소유자에게만 읽기 및 쓰기 권한을 부여합니다.
 # PostgreSQL 컨테이너의 초기화 비밀번호는 최초 기동 시에만 적용되므로, 파라미터를
@@ -67,7 +79,8 @@ POSTGRES_DB=cloudproject
 POSTGRES_USER=cloudproject
 POSTGRES_PASSWORD=${DB_PASSWORD}
 POSTGRES_DATA_DIR=/srv/postgres
-SITE_ADDRESS=api.cloud-project.kro.kr
+SITE_ADDRESS=${SITE_ADDRESS}
+FRONTEND_DIR=${FRONTEND_DIR}
 ACME_EMAIL=${ACME_EMAIL}
 API_DOCS_PASSWORD_HASH='${API_DOCS_PASSWORD_HASH}'
 PHOTO_BUCKET=${PHOTO_BUCKET}
