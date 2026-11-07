@@ -24,7 +24,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 공간 정보를 섹션 단위로 수정합니다.
+ * 공간 정보를 섹션 단위로 수정하고 공개 상태를 전환합니다.
  *
  * <p>요청 본문은 공간 등록 요청의 섹션 모델을 그대로 사용합니다. API 명세에서 섹션 수정 요청과 공간 등록 요청의 섹션
  * 스키마를 같게 정의했기 때문입니다.
@@ -81,6 +81,15 @@ public class AdminSpaceSectionController {
 			Admin admin) {
 		SpaceImpressions impressions = new SpaceImpressions(request.pros(), request.cons(), request.note());
 		return respond(this.spaceSectionService.updateImpressions(spaceId, impressions, admin));
+	}
+
+	/**
+	 * 공개 여부를 전환합니다. 비공개로 전환한 공간은 다음 요청부터 사용자 API의 조회 대상에서 제외됩니다.
+	 */
+	@PutMapping(SPACE_PATH + "/visibility")
+	AdminSpace setVisibility(@PathVariable UUID spaceId, @Valid @RequestBody VisibilityRequest request,
+			Admin admin) {
+		return respond(this.spaceSectionService.updateVisibility(spaceId, request.isPublic(), admin));
 	}
 
 	private AdminSpace respond(AdminSpaceDetailView view) {

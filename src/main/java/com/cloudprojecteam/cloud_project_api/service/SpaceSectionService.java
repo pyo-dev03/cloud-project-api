@@ -30,7 +30,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * 공간 정보를 섹션 단위로 교체합니다.
+ * 공간 정보를 섹션 단위로 교체하고 공개 상태를 전환합니다.
  *
  * <p>요청한 섹션만 교체하고 다른 섹션은 변경하지 않습니다. 섹션별 검증 규칙은 공간 등록과 같으며, 다른 데이터를
  * 조회해야 판단할 수 있는 규칙만 서비스에서 검증합니다.
@@ -127,6 +127,19 @@ public class SpaceSectionService {
 		Space space = findSpace(spaceId);
 		space.changeImpressions(impressions);
 		return recorded(space, SpaceSection.IMPRESSIONS, admin);
+	}
+
+	/**
+	 * 공개 상태를 요청 값으로 교체합니다. 공개 상태 변경은 섹션 수정과 달리 최근 수정 정보에 반영하지 않고 별도의
+	 * 이력으로만 기록합니다.
+	 */
+	@Transactional
+	public AdminSpaceDetailView updateVisibility(UUID spaceId, boolean isPublic, Admin admin) {
+		Space space = findSpace(spaceId);
+		space.changeVisibility(isPublic);
+		this.spaceActivityRepository.saveAndFlush(
+				SpaceActivity.visibilityChange(UuidV7.generate(), space.getId(), admin, OffsetDateTime.now()));
+		return this.adminSpaceQueryService.toDetailView(space);
 	}
 
 	private Space findSpace(UUID spaceId) {
