@@ -11,6 +11,21 @@ AWS_REGION=ap-northeast-2
 PARAMETER_PREFIX=/cloud-project
 HEALTH_RETRIES=30
 HEALTH_INTERVAL=2
+# 서버에 보관할 애플리케이션 이미지의 저장소와 태그 보관 개수를 정의합니다. 저장소
+# 이름은 배포 워크플로에서 게시하는 이미지 이름 및 컴포즈 파일의 `app` 서비스 이미지
+# 이름과 일치해야 합니다.
+#
+# 현재 배포 중인 태그를 포함해 최근 5개를 보관합니다. 프론트엔드 릴리스도 최근 5개
+# 버전을 보관하므로 롤백 가능한 버전 수를 동일하게 유지합니다.
+#
+# 이미지 간 기반 레이어를 공유하므로 5개를 보관해도 약 0.73GB의 디스크 공간만
+# 사용합니다. 2026년 11월 15일 운영 서버에서 측정한 결과, 공유 레이어는 312MB였으며
+# 이미지별 고유 용량은 최대 83MB였습니다.
+#
+# 서버에서 삭제한 태그도 GHCR에는 남아 있으므로 해당 태그로 롤백할 때는 이미지를 다시
+# 다운로드해 배포합니다.
+APP_IMAGE_REPOSITORY=ghcr.io/26-2-cloud-project-c-team/cloud-project-api
+KEEP_APP_IMAGE_TAGS=5
 
 IMAGE_TAG="${1:?}"
 BACKUP_IMAGE_TAG="${2:?}"
@@ -37,6 +52,23 @@ read_optional_parameter() {
 		--with-decryption \
 		--query 'Parameter.Value' \
 		--output text 2>/dev/null || true
+}
+
+# 지정한 저장소의 이미지 태그를 빌드 시각순으로 정렬해 최근 지정된 개수만 남기고
+# 나머지를 삭제합니다.
+#
+# Docker는 이미지 다운로드 시각을 기록하지 않으므로 빌드 시각을 기준으로 정렬합니다.
+# 이전 태그로 롤백하면 현재 배포 중인 태그가 오래된 태그로 분류될 수 있어 정렬 결과와
+# 관계없이 삭제 대상에서 제외합니다. 현재 태그도 보관 개수에 포함됩니다.
+#
+# 현재 태그 외에 다른 태그가 없으면 필터 결과가 비어 오류 상태가 반환되지만, 정상적인
+# 상황이므로 오류로 처리하지 않습니다. 여러 태그가 동일한 이미지를 가리키는 경우에는
+# 해당 태그만 제거하고 이미지는 유지합니다.
+remove_old_image_tags() {
+	local repository="$1" current_tag="$2" keep="$3"
+	docker image ls --filter "reference=${repository}" --format '{{.CreatedAt}}\t{{.Tag}}' \
+		| sort -r | cut -f2 | { grep -vxF "$current_tag" || true; } \
+		| tail -n "+${keep}" | sed "s|^|${repository}:|" | xargs -r docker image rm
 }
 
 DB_PASSWORD="$(read_parameter db-password)"
@@ -133,6 +165,17 @@ systemctl daemon-reload
 systemctl enable --now cloud-project-backup.timer
 echo '백업 타이머 설치를 완료했습니다.'
 
-# 태그가 없는 이미지만 정리합니다. 이전 버전의 이미지는 유지해 롤백 시 다시 다운로드하지
-# 않도록 합니다.
-docker image prune -f
+# 이전 애플리케이션 이미지와 태그가 없는 이미지를 정리합니다. 애플리케이션 기동 확인이
+# 끝난 뒤 실행하며, 이미지 정리에 실패하더라도 배포는 성공으로 처리하고 경고만
+# 출력합니다.
+#
+# 백업 이미지는 백업 실행 시에만 컨테이너가 생성되므로 평소에는 참조하는 컨테이너가
+# 없습니다. 사용하지 않는 이미지를 일괄 삭제하면 백업 이미지까지 삭제될 수 있으므로
+# 저장소를 지정해 애플리케이션 이미지만 정리합니다.
+if remove_old_image_tags "$APP_IMAGE_REPOSITORY" "$IMAGE_TAG" "$KEEP_APP_IMAGE_TAGS"; then
+	echo '이전 애플리케이션 이미지 정리를 완료했습니다.'
+else
+	echo '이전 애플리케이션 이미지 정리에 실패했습니다. 배포 결과에는 영향을 주지 않습니다.' >&2
+fi
+docker image prune -f \
+	|| echo '태그가 없는 이미지 정리에 실패했습니다. 배포 결과에는 영향을 주지 않습니다.' >&2
