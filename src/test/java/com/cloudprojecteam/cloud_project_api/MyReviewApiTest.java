@@ -132,6 +132,20 @@ class MyReviewApiTest {
 		assertThat(limited.body()).contains("COMMON_RATE_LIMITED");
 	}
 
+	@Test
+	void rolledBackWritesAreCounted() throws Exception {
+		UUID missingSpaceId = UUID.randomUUID();
+		String cookie = "khu_sid=" + UUID.randomUUID();
+		for (int attempt = 0; attempt < 10; attempt++) {
+			assertThat(send(put(missingSpaceId, cookie, "{ \"rating\": 3, \"comment\": null }")).statusCode())
+					.isEqualTo(404);
+		}
+
+		HttpResponse<String> limited = send(put(missingSpaceId, cookie, "{ \"rating\": 3, \"comment\": null }"));
+
+		assertThat(limited.statusCode()).isEqualTo(429);
+	}
+
 	private HttpRequest.Builder get(UUID spaceId, String cookie) {
 		HttpRequest.Builder request = HttpRequest.newBuilder(uri("/api/spaces/" + spaceId + "/my-review")).GET();
 		return cookie != null ? request.header("Cookie", cookie) : request;

@@ -1,6 +1,7 @@
 package com.cloudprojecteam.cloud_project_api.controller;
 
 import com.cloudprojecteam.cloud_project_api.common.DeviceSession;
+import com.cloudprojecteam.cloud_project_api.service.AnonymousWriteLimiter;
 import com.cloudprojecteam.cloud_project_api.service.ReviewService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -27,9 +28,12 @@ public class MyReviewController {
 
 	private static final String PATH = "/api/spaces/{spaceId}/my-review";
 
+	private final AnonymousWriteLimiter anonymousWriteLimiter;
+
 	private final ReviewService reviewService;
 
-	MyReviewController(ReviewService reviewService) {
+	MyReviewController(AnonymousWriteLimiter anonymousWriteLimiter, ReviewService reviewService) {
+		this.anonymousWriteLimiter = anonymousWriteLimiter;
 		this.reviewService = reviewService;
 	}
 
@@ -42,8 +46,9 @@ public class MyReviewController {
 	@PutMapping(PATH)
 	ResponseEntity<MyReviewResponse> saveMyReview(@PathVariable UUID spaceId, DeviceSession session,
 			@Valid @RequestBody ReviewRequest request, HttpServletRequest httpRequest) {
-		ReviewService.SavedReview saved = this.reviewService.save(spaceId, session.deviceId(),
-				httpRequest.getRemoteAddr(), request.rating(), request.comment());
+		this.anonymousWriteLimiter.acquire(session.deviceId(), httpRequest.getRemoteAddr());
+		ReviewService.SavedReview saved = this.reviewService.save(spaceId, session.deviceId(), request.rating(),
+				request.comment());
 		return ResponseEntity.status(saved.created() ? HttpStatus.CREATED : HttpStatus.OK)
 				.body(new MyReviewResponse(ReviewInfo.from(saved.review())));
 	}
