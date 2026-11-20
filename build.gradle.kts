@@ -31,6 +31,13 @@ dependencies {
 	// 사용하도록 권장합니다.
 	implementation("com.google.api-client:google-api-client:2.7.2")
 	implementation("com.google.http-client:google-http-client-gson:1.46.3")
+	// Google 클라이언트 라이브러리가 전이 의존성으로 가져오는 Guava 버전에 알려진 취약점(CVE-2026-102554)이 있어 수정된
+	// 버전을 사용하도록 제약을 설정합니다.
+	//
+	// 상위 라이브러리가 수정 버전 이상의 Guava를 사용하도록 업데이트되면 이 제약을 제거합니다.
+	constraints {
+		implementation("com.google.guava:guava:33.7.2-jre")
+	}
 	// WebP 변환과 사진 저장에 필요한 라이브러리를 추가합니다.
 	//
 	// Java 표준 이미지 입출력 기능은 WebP 쓰기를 지원하지 않으므로 외부 플러그인을 사용합니다. 선택한 플러그인은
