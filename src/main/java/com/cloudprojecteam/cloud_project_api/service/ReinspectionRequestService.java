@@ -30,19 +30,14 @@ public class ReinspectionRequestService {
 
 	private final SpaceRepository spaceRepository;
 
-	private final AnonymousWriteLimiter anonymousWriteLimiter;
-
 	ReinspectionRequestService(ReinspectionRequestRepository reinspectionRequestRepository,
-			SpaceRepository spaceRepository, AnonymousWriteLimiter anonymousWriteLimiter) {
+			SpaceRepository spaceRepository) {
 		this.reinspectionRequestRepository = reinspectionRequestRepository;
 		this.spaceRepository = spaceRepository;
-		this.anonymousWriteLimiter = anonymousWriteLimiter;
 	}
 
 	@Transactional
-	public SavedRequest save(UUID spaceId, UUID deviceId, String clientIp, Set<ReinspectionCategory> categories,
-			String detail) {
-		this.anonymousWriteLimiter.acquire(deviceId, clientIp);
+	public SavedRequest save(UUID spaceId, UUID deviceId, Set<ReinspectionCategory> categories, String detail) {
 		this.spaceRepository.findById(spaceId)
 				.filter(Space::isPublic)
 				.orElseThrow(() -> new ApiException(ErrorCode.SPACE_NOT_FOUND));

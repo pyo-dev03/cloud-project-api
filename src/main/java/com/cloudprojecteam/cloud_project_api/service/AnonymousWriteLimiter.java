@@ -12,6 +12,8 @@ import org.springframework.stereotype.Component;
  *
  * <p>세션 쿠키는 클라이언트가 지우고 다시 발급받을 수 있으므로 세션 기준 제한과 함께 요청 출처 IP 주소 기준 제한을
  * 적용합니다. 제한값은 API 명세에서 고정값으로 정의했으므로 코드 상수로 관리합니다.
+ *
+ * <p>요청 횟수는 저장 결과와 관계없이 기록해야 하므로 컨트롤러에서 서비스 트랜잭션을 시작하기 전에 확인합니다.
  */
 @Component
 public class AnonymousWriteLimiter {

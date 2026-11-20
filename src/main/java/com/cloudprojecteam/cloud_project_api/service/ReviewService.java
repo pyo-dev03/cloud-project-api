@@ -36,13 +36,9 @@ public class ReviewService {
 
 	private final SpaceRepository spaceRepository;
 
-	private final AnonymousWriteLimiter anonymousWriteLimiter;
-
-	ReviewService(ReviewRepository reviewRepository, SpaceRepository spaceRepository,
-			AnonymousWriteLimiter anonymousWriteLimiter) {
+	ReviewService(ReviewRepository reviewRepository, SpaceRepository spaceRepository) {
 		this.reviewRepository = reviewRepository;
 		this.spaceRepository = spaceRepository;
-		this.anonymousWriteLimiter = anonymousWriteLimiter;
 	}
 
 	@Transactional(readOnly = true)
@@ -52,8 +48,7 @@ public class ReviewService {
 	}
 
 	@Transactional
-	public SavedReview save(UUID spaceId, UUID deviceId, String clientIp, int rating, String comment) {
-		this.anonymousWriteLimiter.acquire(deviceId, clientIp);
+	public SavedReview save(UUID spaceId, UUID deviceId, int rating, String comment) {
 		requirePublicSpace(spaceId);
 		OffsetDateTime now = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
 		LocalDate today = now.atZoneSameInstant(KOREA).toLocalDate();

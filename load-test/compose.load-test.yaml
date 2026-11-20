@@ -1,0 +1,24 @@
+# 부하 테스트 중에만 기본 컴포즈 파일과 함께 적용하는 설정입니다.
+#
+# 서버에서 `-f` 옵션으로 명시적으로 지정해야 적용됩니다. 파일 이름을 `compose.override.yaml`로 변경하면 배포
+# 과정에서 자동으로 적용되므로 이름을 변경하지 않습니다.
+#
+# 테스트 종료 후에는 동일한 이미지 태그로 다시 배포해 기존 설정으로 복원합니다.
+services:
+  app:
+    environment:
+      # 카카오 API 키를 비워 도보 경로를 직선 경로로 계산하도록 설정합니다.
+      #
+      # 카카오맵 도보 경로 조회의 일간 무료 쿼터는 1,000건이므로 부하 테스트를 실행하면 몇 분 안에 소진될 수
+      # 있습니다.
+      KAKAO_REST_API_KEY: ""
+      # 부하 테스트 과정에서 조정할 성능 설정값입니다.
+      #
+      # 초기값은 현재 `application.yaml`에 정의된 값과 동일합니다.
+      #
+      # 한 번에 하나의 설정값만 변경해 측정하고, 변경한 값은 `RESULTS.md`의 해당 결과 행에 기록합니다.
+      #
+      # 최종 확정된 설정값은 이 파일이 아닌 `application.yaml`에 반영합니다.
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: "6"
+      SPRING_DATASOURCE_HIKARI_CONNECTION_TIMEOUT: "300"
+      SERVER_TOMCAT_THREADS_MAX: "200"
