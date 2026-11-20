@@ -53,7 +53,7 @@ class BuildingApiTest {
 		JsonNode buildings = JSON.readTree(response.body()).get("buildings");
 		assertThat(buildings.valueStream().map(building -> building.get("name").asString()).toList())
 				.containsExactly("공학관", "외국어대학관");
-		assertThat(buildings.get(0).get("floorRange").get("min").asInt()).isEqualTo(-1);
+		assertThat(buildings.get(0).get("floorRange").get("min").asInt()).isEqualTo(-3);
 	}
 
 	@Test

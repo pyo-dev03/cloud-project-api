@@ -79,7 +79,8 @@ class AdminSpaceApiTest {
 		JsonNode body = JSON.readTree(authenticatedGet("/api/admin/buildings").body());
 
 		assertThat(body.get("buildings").size()).isEqualTo(11);
-		assertThat(body.get("buildings").get(0).get("floorRange").get("min").asInt()).isEqualTo(-1);
+		assertThat(body.get("buildings").valueStream().map(building -> building.get("floorRange").toString()))
+				.allMatch("{\"min\":-3,\"max\":15}"::equals);
 	}
 
 	@Test
@@ -129,7 +130,7 @@ class AdminSpaceApiTest {
 		HttpResponse<String> response = send(HttpRequest.newBuilder(uri("/api/admin/spaces"))
 				.header("Content-Type", "application/json")
 				.header("Cookie", sessionCookie())
-				.POST(BodyPublishers.ofString(spaceRequest(buildingId, photoIds, 9, 20), UTF_8)));
+				.POST(BodyPublishers.ofString(spaceRequest(buildingId, photoIds, 16, 20), UTF_8)));
 
 		assertThat(response.statusCode()).isEqualTo(400);
 		JsonNode error = JSON.readTree(response.body()).get("error");
