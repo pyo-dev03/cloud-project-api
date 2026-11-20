@@ -17,13 +17,15 @@ import org.springframework.context.annotation.Import;
 import org.springframework.context.annotation.Primary;
 
 /**
- * 관리자 로그인 API의 요청 횟수 제한을 검증합니다.
+ * 관리자 로그인 API의 요청 횟수 제한과 클라이언트 IP 주소 판별을 검증합니다.
  *
- * <p>허용 횟수를 1회로 설정한 후 동일한 출처 IP 주소에서 두 번 요청합니다. 두 번째 요청에서 횟수 제한 응답과 재시도
- * 안내 헤더가 반환되는지 확인합니다.
+ * <p>허용 횟수를 1회로 설정하고 동일한 IP 주소에서 두 번 요청해, 두 번째 요청에서 횟수 제한 응답과 재시도 안내 헤더가
+ * 반환되는지 확인합니다.
  *
- * <p>요청 제한 기록은 애플리케이션 메모리에 유지되어 다른 테스트에 영향을 줄 수 있으므로 별도 테스트 클래스로
- * 분리합니다.
+ * <p>전달 헤더는 Tomcat에서 처리하므로 실제 서버를 실행해 검증합니다. 헤더 앞부분의 주소만 다르면 같은 클라이언트로,
+ * 마지막 주소가 다르면 다른 클라이언트로 판별되는지 확인합니다.
+ *
+ * <p>허용 횟수를 다른 테스트와 다르게 설정해야 하므로 별도 테스트 클래스로 분리합니다.
  */
 @Import({ TestcontainersConfiguration.class, AdminLoginRateLimitTest.AllowedVerifierConfiguration.class })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
@@ -49,11 +51,30 @@ class AdminLoginRateLimitTest {
 		assertThat(second.headers().firstValue("Retry-After")).isPresent();
 	}
 
+	@Test
+	void forwardedClientAddressIgnoresSpoofedEntries() throws Exception {
+		HttpResponse<String> first = login("1.2.3.4, 203.0.113.10");
+		HttpResponse<String> spoofed = login("5.6.7.8, 203.0.113.10");
+		HttpResponse<String> otherClient = login("1.2.3.4, 203.0.113.11");
+
+		assertThat(first.statusCode()).isEqualTo(200);
+		assertThat(spoofed.statusCode()).isEqualTo(429);
+		assertThat(otherClient.statusCode()).isEqualTo(200);
+	}
+
 	private HttpResponse<String> login() throws Exception {
-		return CLIENT.send(HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + "/api/admin/auth/google"))
+		return CLIENT.send(loginRequest().build(), HttpResponse.BodyHandlers.ofString());
+	}
+
+	private HttpResponse<String> login(String forwardedFor) throws Exception {
+		return CLIENT.send(loginRequest().header("X-Forwarded-For", forwardedFor).build(),
+				HttpResponse.BodyHandlers.ofString());
+	}
+
+	private HttpRequest.Builder loginRequest() {
+		return HttpRequest.newBuilder(URI.create("http://localhost:" + this.port + "/api/admin/auth/google"))
 				.header("Content-Type", "application/json")
-				.POST(HttpRequest.BodyPublishers.ofString("{\"idToken\":\"valid-token\"}"))
-				.build(), HttpResponse.BodyHandlers.ofString());
+				.POST(HttpRequest.BodyPublishers.ofString("{\"idToken\":\"valid-token\"}"));
 	}
 
 	@TestConfiguration(proxyBeanMethods = false)
