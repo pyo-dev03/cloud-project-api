@@ -1,6 +1,7 @@
 package com.cloudprojecteam.cloud_project_api.controller;
 
 import com.cloudprojecteam.cloud_project_api.common.DeviceSession;
+import com.cloudprojecteam.cloud_project_api.service.AnonymousWriteLimiter;
 import com.cloudprojecteam.cloud_project_api.service.ReinspectionRequestService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -22,18 +23,22 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class MyReinspectionController {
 
+	private final AnonymousWriteLimiter anonymousWriteLimiter;
+
 	private final ReinspectionRequestService reinspectionRequestService;
 
-	MyReinspectionController(ReinspectionRequestService reinspectionRequestService) {
+	MyReinspectionController(AnonymousWriteLimiter anonymousWriteLimiter,
+			ReinspectionRequestService reinspectionRequestService) {
+		this.anonymousWriteLimiter = anonymousWriteLimiter;
 		this.reinspectionRequestService = reinspectionRequestService;
 	}
 
 	@PutMapping("/api/spaces/{spaceId}/my-reinspection")
 	ResponseEntity<MyReinspectionResponse> saveMyReinspection(@PathVariable UUID spaceId, DeviceSession session,
 			@Valid @RequestBody MyReinspectionRequest request, HttpServletRequest httpRequest) {
+		this.anonymousWriteLimiter.acquire(session.deviceId(), httpRequest.getRemoteAddr());
 		ReinspectionRequestService.SavedRequest saved = this.reinspectionRequestService.save(spaceId,
-				session.deviceId(), httpRequest.getRemoteAddr(), new LinkedHashSet<>(request.categories()),
-				request.detail());
+				session.deviceId(), new LinkedHashSet<>(request.categories()), request.detail());
 		return ResponseEntity.status(saved.created() ? HttpStatus.CREATED : HttpStatus.OK)
 				.body(new MyReinspectionResponse(ReinspectionRequestInfo.from(saved.request())));
 	}

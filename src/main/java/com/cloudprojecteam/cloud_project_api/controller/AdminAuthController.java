@@ -3,6 +3,7 @@ package com.cloudprojecteam.cloud_project_api.controller;
 import com.cloudprojecteam.cloud_project_api.common.AdminSessionCodec;
 import com.cloudprojecteam.cloud_project_api.common.SessionCookieFactory;
 import com.cloudprojecteam.cloud_project_api.domain.Admin;
+import com.cloudprojecteam.cloud_project_api.service.AdminLoginLimiter;
 import com.cloudprojecteam.cloud_project_api.service.AdminLoginService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
@@ -19,8 +20,8 @@ import org.springframework.web.bind.annotation.RestController;
  * <p>세션 값 생성과 쿠키 속성 설정은 각각 별도의 구성 요소에 위임하며, 컨트롤러는 이를 조합하여 HTTP 응답을
  * 생성합니다. 쿠키의 유효 기간과 세션 값의 만료 시각은 동일한 설정값을 기준으로 적용합니다.
  *
- * <p>요청 출처 IP 주소는 로그인 요청 횟수 제한의 키로 사용합니다. 애플리케이션이 웹 서버 뒤에서 실행되므로 전달
- * 헤더를 신뢰하도록 별도의 설정이 필요합니다.
+ * <p>클라이언트 IP 주소를 로그인 요청 횟수 제한의 키로 사용합니다. 토큰 검증 과정에서 외부 호출이 발생하므로 로그인
+ * 처리 전에 요청 횟수 제한을 먼저 확인합니다.
  *
  * <p>관리자 내 정보 조회에서는 공통 인증 필터가 확인한 관리자 정보를 그대로 반환합니다. 세션 검증과 허용 목록 조회는
  * 필터 단계에서 완료되므로 컨트롤러는 응답 모델로 변환하는 역할만 담당합니다.
@@ -35,14 +36,17 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AdminAuthController {
 
+	private final AdminLoginLimiter adminLoginLimiter;
+
 	private final AdminLoginService adminLoginService;
 
 	private final AdminSessionCodec adminSessionCodec;
 
 	private final SessionCookieFactory sessionCookieFactory;
 
-	AdminAuthController(AdminLoginService adminLoginService, AdminSessionCodec adminSessionCodec,
-			SessionCookieFactory sessionCookieFactory) {
+	AdminAuthController(AdminLoginLimiter adminLoginLimiter, AdminLoginService adminLoginService,
+			AdminSessionCodec adminSessionCodec, SessionCookieFactory sessionCookieFactory) {
+		this.adminLoginLimiter = adminLoginLimiter;
 		this.adminLoginService = adminLoginService;
 		this.adminSessionCodec = adminSessionCodec;
 		this.sessionCookieFactory = sessionCookieFactory;
@@ -51,7 +55,8 @@ public class AdminAuthController {
 	@PostMapping("/api/admin/auth/google")
 	ResponseEntity<AdminLoginResponse> login(@Valid @RequestBody AdminLoginRequest request,
 			HttpServletRequest httpRequest) {
-		Admin admin = this.adminLoginService.login(request.idToken(), httpRequest.getRemoteAddr());
+		this.adminLoginLimiter.acquire(httpRequest.getRemoteAddr());
+		Admin admin = this.adminLoginService.login(request.idToken());
 		String sessionValue = this.adminSessionCodec.encode(admin.email());
 		return ResponseEntity.ok()
 				.header(HttpHeaders.SET_COOKIE,
