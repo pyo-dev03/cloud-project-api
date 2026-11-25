@@ -4,7 +4,7 @@ FROM eclipse-temurin:21.0.13_9-jre-noble
 RUN useradd --system --create-home --shell /usr/sbin/nologin app
 WORKDIR /app
 # RDS 연결 시 서버 인증서를 검증하는 데 사용하는 서울 리전(`ap-northeast-2`)의 CA 인증서 번들입니다.
-# 운영 DB 연결 URL의 `sslrootcert`에서 이 파일의 경로를 참조하므로 파일명을 변경하지 않습니다.
+# 운영 DB 연결 URL의 `sslrootcert`에 이 파일의 경로를 지정하므로 파일명을 변경하지 않습니다.
 #
 # 인증서 번들은 `https://truststore.pki.rds.amazonaws.com/ap-northeast-2/ap-northeast-2-bundle.pem`에서
 # 다운로드한 파일을 수정하지 않고 그대로 사용합니다. 인증서 번들을 갱신할 때도 동일한 URL에서 다운로드한
