@@ -1,3 +1,4 @@
-# 빌드 컨텍스트에는 Spring Boot JAR 파일만 포함합니다.
+# 빌드 컨텍스트에는 Spring Boot JAR 파일과 `docker/app` 디렉터리에 있는 이미지 구성 파일만 포함합니다.
 *
 !build/libs/*-SNAPSHOT.jar
+!docker/app/
