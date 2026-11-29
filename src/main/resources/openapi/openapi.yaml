@@ -10,7 +10,7 @@ info:
     모든 요청은 `API-Version` 헤더로 API 버전을 지정하며, 헤더가 없으면 서버의 기본 버전을 적용합니다. 모든 응답에는 캐시 저장을 금지하는 헤더를 포함합니다.
 servers:
   - url: /
-  - url: https://api.cloud-project.kro.kr
+  - url: https://cloud-project.kro.kr
 tags:
   - name: 사용자 · 공간 탐색
     description: 건물과 공간을 검색하고 공간 상세 정보를 조회합니다.
