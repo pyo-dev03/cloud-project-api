@@ -145,9 +145,24 @@ jobs:
         run: |
           set -euo pipefail
 
-          deployment=$(aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
-            --task-definition "$TASK_DEFINITION_ARN" \
-            --query service.currentServiceDeployment --output text)
+          # 서비스 갱신 응답에 포함된 배포 ID로는 배포 상태를 조회할 수 없었습니다. 따라서 서비스 갱신 전에 현재
+          # 배포 ID를 기록하고, 서비스 조회 결과에서 배포 ID가 변경될 때까지 기다린 뒤 새 배포의 상태를
+          # 조회합니다.
+          current_deployment() {
+            aws ecs describe-services --cluster "$ECS_CLUSTER" --services "$ECS_SERVICE" \
+              --query 'services[0].currentServiceDeployment' --output text
+          }
+
+          previous=$(current_deployment)
+          aws ecs update-service --cluster "$ECS_CLUSTER" --service "$ECS_SERVICE" \
+            --task-definition "$TASK_DEFINITION_ARN" >/dev/null
+
+          deployment=$previous
+          while [ "$deployment" = "$previous" ] || [ "$deployment" = "None" ]; do
+            sleep 5
+            deployment=$(current_deployment)
+          done
+          echo "$deployment"
 
           while true; do
             status=$(aws ecs describe-service-deployments --service-deployment-arns "$deployment" \
