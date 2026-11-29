@@ -58,6 +58,11 @@ dependencies {
 	implementation("software.amazon.awssdk:url-connection-client")
 	implementation("com.github.usefulness:webp-imageio:0.10.0")
 	implementation("com.twelvemonkeys.imageio:imageio-webp:3.12.0")
+	// 업로드된 이미지의 EXIF 방향 태그를 읽는 데 사용합니다.
+	//
+	// Java 표준 이미지 입출력 기능은 이미지를 읽을 때 방향 태그를 적용하지 않습니다. 순수 Java로 구현된 라이브러리라
+	// 신뢰할 수 없는 입력을 해석하는 데에도 사용할 수 있습니다.
+	implementation("com.drewnoakes:metadata-extractor:2.19.0")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-test")
 	testImplementation("io.swagger.parser.v3:swagger-parser:2.1.48")
