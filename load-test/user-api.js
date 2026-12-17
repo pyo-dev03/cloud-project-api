@@ -4,7 +4,7 @@
 import http from 'k6/http';
 import { check, group } from 'k6';
 
-const BASE_URL = __ENV.BASE_URL || 'https://cloud-project.kro.kr';
+const BASE_URL = __ENV.BASE_URL || 'http://localhost:8080';
 const LOAD_PROFILE = __ENV.LOAD_PROFILE || 'target';
 const TARGET_RPS = Number(__ENV.TARGET_RPS || 30);
 
