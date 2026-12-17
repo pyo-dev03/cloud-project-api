@@ -81,19 +81,15 @@ tasks.withType<Test> {
 tasks.withType<org.springframework.boot.gradle.tasks.run.BootRun>().configureEach {
 	// 로컬 실행에 필요한 관리자 인증 설정값을 전달합니다.
 	//
-	// 관리자 인증 설정값 3개는 운영 환경에서 파라미터 저장소를 통해 주입하며,
-	// 저장소에는 기본값을 정의하지 않습니다. 따라서 로컬 실행 시 실행 인자로 전달합니다.
+	// 관리자 인증에 필요한 설정값 3개는 저장소에 기본값을 정의하지 않습니다. 로컬 실행 시 실행 인자로 전달하며, 모두
+	// 로컬 환경 전용 값을 사용합니다.
 	//
-	// Google 클라이언트 ID는 운영 환경과 동일한 값을 사용합니다.
-	// 클라이언트 ID는 브라우저에 노출되는 공개 값이므로 저장소에서 관리해도 무방하며,
-	// 실제 Google 계정으로 발급받은 ID 토큰을 검증하려면 클라이언트 ID가 일치해야 합니다.
-	//
-	// 관리자 허용 목록과 세션 서명 키는 로컬 실행 전용 값을 사용합니다.
-	// 본인 계정으로 로그인을 테스트하려면 실행 인자의 허용 목록에 해당 계정을 임시로 추가하고,
+	// 운영 환경에서 사용했던 Google OAuth 클라이언트는 삭제했습니다. 실제 Google 계정으로 로그인을 테스트하려면 새로운
+	// OAuth 클라이언트를 생성하여 클라이언트 ID를 교체하고, 실행 인자의 허용 목록에 테스트할 계정을 추가합니다. 해당
 	// 변경 사항은 커밋하지 않습니다.
 	args(
 		"--springdoc.swagger-ui.enabled=true",
-		"--admin.google-client-id=273043781488-i77ccsr0tqi878plo8sa2at2o7l5c0cf.apps.googleusercontent.com",
+		"--admin.google-client-id=local-google-client-id",
 		"--admin.allowed-admins=Local Admin:local-admin@example.com",
 		"--session.admin-signing-key=local-development-only-admin-signing-key",
 		"--photo.bucket=local-photo-bucket",

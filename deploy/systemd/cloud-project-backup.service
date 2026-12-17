@@ -1,9 +1,0 @@
-[Unit]
-Description=클라우드 프로젝트 데이터베이스 백업
-Requires=docker.service
-After=docker.service
-
-[Service]
-Type=oneshot
-WorkingDirectory=/srv/app
-ExecStart=/usr/bin/docker compose run --rm backup
